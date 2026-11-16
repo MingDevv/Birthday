@@ -907,7 +907,53 @@ function runCinemaDirector() {
   tour.to({}, { duration: 3.0 }, revealAt + 3.2);
 }
 
+// Round 19: the solar system (and its lights) stays hidden until EXPLORE, so its
+// shaders compiled and its planet textures uploaded on that first frame: a
+// ~0.2s freeze right after the name reveal. Do that work early instead, while
+// the intro screen is still up (planet maps are part of the program key, so
+// wait for them), with a fallback at flight start if she is quicker.
+let exploreWarmedUp = false;
+function warmUpExplore() {
+  if (exploreWarmedUp) return;
+  exploreWarmedUp = true;
+  if (solarSystem.isTransitMode?.() && typeof renderer.compileAsync === 'function') {
+    const previousTarget = renderer.getRenderTarget();
+    try {
+      // show the EXPLORE set for one synchronous compile() pass, then hide it
+      // again in the same task, so no frame ever renders it. Compile into the
+      // composer's buffer: tone mapping and colour space are in the program key.
+      solarSystem.setTransitMode(false);
+      renderer.setRenderTarget(composer.readBuffer);
+      renderer.compileAsync(scene, camera).catch(() => {});
+    } catch (error) {
+      console.warn('Shader warm-up skipped:', error);
+    } finally {
+      renderer.setRenderTarget(previousTarget);
+      solarSystem.setTransitMode(true);
+    }
+  }
+  const textures = new Set();
+  scene.traverse((object) => {
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of materials) {
+      if (!material) continue;
+      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+      for (const uniform of Object.values(material.uniforms || {})) if (uniform?.value?.isTexture) textures.add(uniform.value);
+    }
+  });
+  const queue = [...textures];
+  const uploadNext = () => {
+    const texture = queue.shift();
+    if (!texture) return;
+    try { renderer.initTexture(texture); } catch { /* image not decoded yet */ }
+    requestAnimationFrame(uploadNext);
+  };
+  requestAnimationFrame(uploadNext);
+}
+texturesReady.then(() => setTimeout(warmUpExplore, 300)).catch(() => {});
+
 function startCinematicApproach(onComplete) {
+  warmUpExplore();
   isCinematicFlying = true;
   let flightFinished = false;
 
@@ -2118,6 +2164,7 @@ function animate() {
 
 // Start animation loop
 animate();
+
 if (queryFlags.cinema) {
   hud.hide();
   startCinematicApproach();

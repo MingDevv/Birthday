@@ -1852,8 +1852,8 @@ export function createSolarSystemHeart(scene, quality = { tier: 'high' }, { effe
       beat += Math.min(0.08, musicBass * 0.12);
       const heartScale = (1.0 + beat) * currentHeartScale;
       heartMesh.scale.set(heartScale, heartScale, heartScale);
-      // a touch bigger than the old heart, and much bigger as the cake topper so she can see it
-      khaoHomCat.group.scale.setScalar((currentStage === 'cake' ? 2.1 : 1.0) * currentHeartScale);
+      // Round 19: the cat itself is now 1.3x bigger, so the cake topper factor drops to keep its old size
+      khaoHomCat.group.scale.setScalar((currentStage === 'cake' ? 1.62 : 1.0) * currentHeartScale);
       khaoHomCat.update(delta, realTime, reducedMotion || !effectsEnabled);
       heartLight.intensity = (1.45 + beat * 1.2) * (currentStage === 'cake' ? 0.35 : 1.0);
       auraSprite.scale.set((16 + beat * 2) * currentHeartScale, (16 + beat * 2) * currentHeartScale, 1);

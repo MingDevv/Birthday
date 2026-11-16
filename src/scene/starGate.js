@@ -40,11 +40,14 @@ export function createStarGate(scene, qualityConfig = null) {
   const gCol = new Float32Array(galaxyCount * 3);
   const gSize = new Float32Array(galaxyCount);
   const gRand = new Float32Array(galaxyCount);
-  const cCore = new THREE.Color(0xeee6ff);
-  const cDisc = new THREE.Color(0xf6f3ff);
-  const cArm = new THREE.Color(0xc4d6ff);
-  const cHalpha = new THREE.Color(0xd7b2ff);
-  const cViolet = new THREE.Color(0xb98cff);
+  // Round 19: astrophoto palette: golden bulge, cream inner disc, blue-white arms,
+  // pink H-alpha knots; violet is only an accent now.
+  const cCore = new THREE.Color(0xffd79a);
+  const cDisc = new THREE.Color(0xfff1dc);
+  const cArm = new THREE.Color(0xb3c8ff);
+  const cHalpha = new THREE.Color(0xff7fae);
+  const cViolet = new THREE.Color(0xc7a6ff);
+  const starTints = [new THREE.Color(0xbcd0ff), new THREE.Color(0xffffff), new THREE.Color(0xffefcc), new THREE.Color(0xffc993)];
   const GAL_R = 46;
   const arms = 2;
   for (let i = 0; i < galaxyCount; i++) {
@@ -57,7 +60,9 @@ export function createStarGate(scene, qualityConfig = null) {
       const r = Math.pow(Math.random(), 2.2) * GAL_R * 0.32;
       const a = Math.random() * Math.PI * 2;
       x = Math.cos(a) * r; y = Math.sin(a) * r * 0.9; z = (Math.random() - 0.5) * (GAL_R * 0.28 - r * 0.6);
-      col.copy(cCore).lerp(cDisc, r / (GAL_R * 0.32));
+      col.copy(cCore).lerp(cDisc, Math.pow(r / (GAL_R * 0.32), 1.5));
+      col.lerp(starTints[Math.random() < 0.6 ? 3 : 2], 0.35);
+      col.multiplyScalar(0.8);
       size = 0.7 + Math.random() * 0.8;
     } else {
       // Exponential disc; ~65% of disc stars crowd the arms, the rest fill the disc
@@ -72,6 +77,7 @@ export function createStarGate(scene, qualityConfig = null) {
       const a = arm * Math.PI + twist + spread;
       x = Math.cos(a) * r; y = Math.sin(a) * r; z = (Math.random() - 0.5) * (2.4 - t * 1.4);
       col.copy(cDisc).lerp(cArm, Math.min(1, t * 1.4));
+      col.lerp(starTints[Math.floor(Math.random() * 4)], 0.3);   // every star its own temperature
       // dust lane: just inside the leading edge of each arm, stars are dimmed and reddened
       const lane = inArm && spread > -0.55 && spread < -0.22 && t > 0.15;
       if (lane) col.multiplyScalar(0.18).lerp(new THREE.Color(0x1c1630), 0.4);
@@ -110,7 +116,8 @@ export function createStarGate(scene, qualityConfig = null) {
         vTw = 0.8 + 0.2 * sin(uTime * (1.5 + aRand * 3.0) + aRand * 40.0);
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = clamp(uPx * aSize * (60.0 / -mv.z), 1.0, 28.0);
+        gl_PointSize = clamp(uPx * aSize * (60.0 / -mv.z), 1.0, 22.0);
+        vTw *= smoothstep(2.0, 22.0, -mv.z);
       }
     `,
     fragmentShader: `
@@ -141,9 +148,9 @@ export function createStarGate(scene, qualityConfig = null) {
   coreCanvas.width = coreCanvas.height = 256;
   const cctx = coreCanvas.getContext('2d');
   const cg = cctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  cg.addColorStop(0, 'rgba(250, 247, 255, 1)');
-  cg.addColorStop(0.12, 'rgba(214, 196, 255, 0.5)');
-  cg.addColorStop(0.4, 'rgba(160, 130, 230, 0.1)');
+  cg.addColorStop(0, 'rgba(255, 244, 222, 1)');
+  cg.addColorStop(0.12, 'rgba(255, 200, 130, 0.45)');
+  cg.addColorStop(0.4, 'rgba(240, 140, 90, 0.08)');
   cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
   cctx.fillStyle = cg;
   cctx.fillRect(0, 0, 256, 256);
@@ -307,6 +314,62 @@ export function createStarGate(scene, qualityConfig = null) {
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // 4. Round 19: coloured nebula clouds drifting past during the tunnel cruise,
+  //    so every second of the flight has colour and parallax to look at.
+  // ---------------------------------------------------------------------------
+  function cloudTexture(inner, outer) {
+    // a loose cluster of soft puffs: wispy, no rings, no hard rim
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 7; k++) {
+      const a = Math.random() * Math.PI * 2, d = Math.random() * 22;
+      const x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d * 0.7, r = 26 + Math.random() * 18;
+      const grad = g.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, inner);
+      grad.addColorStop(0.5, outer);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = 0.28;
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  const cloudDefs = [
+    ['rgba(255,170,200,0.8)', 'rgba(170,90,140,0.3)'],    // rose H-alpha
+    ['rgba(170,205,255,0.8)', 'rgba(80,110,190,0.3)'],    // reflection blue
+    ['rgba(255,220,170,0.75)', 'rgba(180,120,90,0.25)'],  // warm gold
+    ['rgba(170,230,225,0.7)', 'rgba(70,140,160,0.25)']    // teal oxygen
+  ];
+  const cloudTextures = cloudDefs.map(([a, b]) => cloudTexture(a, b));
+  const tunnelNebula = new THREE.Group();
+  tunnelNebula.name = 'tunnelNebula';
+  tunnelNebula.visible = false;
+  root.add(tunnelNebula);
+  const nebulaClouds = [];
+  const cloudCount = tier === 'low' ? 8 : 14;
+  for (let i = 0; i < cloudCount; i++) {
+    const mat = new THREE.SpriteMaterial({
+      map: cloudTextures[i % cloudTextures.length], transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const sprite = new THREE.Sprite(mat);
+    const a = (i / cloudCount) * Math.PI * 2 * 2.3 + Math.random() * 0.6;
+    const r = 34 + Math.random() * 40;
+    sprite.position.set(Math.cos(a) * r, Math.sin(a) * r * 0.75, -20 - (i / cloudCount) * 190 - Math.random() * 12);
+    const scale = 80 + Math.random() * 60;
+    sprite.scale.set(scale, scale * (0.7 + Math.random() * 0.4), 1);
+    sprite.material.rotation = Math.random() * Math.PI;
+    tunnelNebula.add(sprite);
+    nebulaClouds.push({ sprite, mat, peak: 0.2 + Math.random() * 0.12 });
+  }
+  let tunnelOpacity = 0;
+  let portalOpacity = 1;
+
   // State
   let isIntroActive = false;
   let isWarpActive = false;
@@ -330,6 +393,7 @@ export function createStarGate(scene, qualityConfig = null) {
       updateGateResponsiveScale();
       galaxyMat.uniforms.uOpacity.value = 1;
       coreMat.opacity = 0.9;
+      portalOpacity = 1;
       gateOpening = false;
       gateOpenProgress = 0;
       if (!isIntroActive && !isWarpActive) {
@@ -347,6 +411,8 @@ export function createStarGate(scene, qualityConfig = null) {
       isWarpActive = Boolean(active);
       ribbonMesh.visible = isWarpActive;
       milestoneGroup.visible = isWarpActive;
+      tunnelNebula.visible = isWarpActive;
+      tunnelOpacity = isWarpActive ? 1 : 0;
       if (!isWarpActive) {
         ribbonMat.uniforms.uOpacity.value = 0;
         milestoneRings.forEach(r => { r.mat.opacity = 0; });
@@ -362,10 +428,8 @@ export function createStarGate(scene, qualityConfig = null) {
     setOpacity(opacity) {
       ribbonMat.uniforms.uOpacity.value = opacity * 0.6;
       milestoneRings.forEach(r => { r.mat.opacity = opacity * 0.45; });
-      if (portalGroup.visible) {
-        galaxyMat.uniforms.uOpacity.value = opacity;
-        coreMat.opacity = opacity * 0.9;
-      }
+      tunnelOpacity = opacity;
+      portalOpacity = opacity;
     },
 
     update(delta, time, camera, _flightProgress = 0) {
@@ -377,14 +441,23 @@ export function createStarGate(scene, qualityConfig = null) {
         const minDim = Math.min(window.innerWidth, window.innerHeight);
         const baseScale = Math.min(1.0, Math.max(0.65, minDim / 760));
 
+        // Round 19: the golden core dims as the camera dives into it and the
+        // gate galaxy fades once we are through, so the screen never whites out.
+        const camZ = camera ? camera.position.z : 75;
+        const camDist = camera ? camera.position.length() : 75;
+        const closeFade = THREE.MathUtils.smoothstep(camDist, 6, 60);
+        const passedFade = THREE.MathUtils.smoothstep(camZ, -45, 4);
         if (gateOpening) {
           gateOpenProgress = Math.min(1.0, gateOpenProgress + delta * 0.95);
           const s = baseScale * (1.0 + gateOpenProgress * 2.8);
           portalGroup.scale.set(s, s, s);
-          coreMat.opacity = 0.9 + gateOpenProgress * 0.6;
+          coreMat.opacity = (0.8 + gateOpenProgress * 0.2) * closeFade * passedFade * portalOpacity;
+          galaxyMat.uniforms.uOpacity.value = (0.35 + 0.65 * passedFade) * portalOpacity;
         } else if (isIntroActive) {
           const breath = baseScale * (1.0 + Math.sin(time * 1.8) * 0.025);
           portalGroup.scale.set(breath, breath, breath);
+          coreMat.opacity = 0.9 * portalOpacity;
+          galaxyMat.uniforms.uOpacity.value = portalOpacity;
         }
       }
 
@@ -396,6 +469,14 @@ export function createStarGate(scene, qualityConfig = null) {
         // Position milestone rings along camera position
         milestoneGroup.position.copy(camera.position);
         milestoneGroup.quaternion.copy(camera.quaternion);
+        // clouds swell in once we are through the gate, then drift slowly
+        const throughGate = 1 - THREE.MathUtils.smoothstep(camera.position.z, -14, 4);
+        for (const cloud of nebulaClouds) {
+          const dz = cloud.sprite.position.z - camera.position.z;   // negative = still ahead
+          const ahead = THREE.MathUtils.smoothstep(-dz, -15, 25) * (1 - THREE.MathUtils.smoothstep(-dz, 140, 230));
+          cloud.mat.opacity = cloud.peak * ahead * tunnelOpacity * throughGate;
+          cloud.mat.rotation += delta * 0.04;
+        }
         milestoneRings.forEach((r, idx) => {
           r.mesh.rotation.z += delta * (0.35 + idx * 0.08);
           r.mesh.position.z += r.speed * delta;
@@ -418,6 +499,8 @@ export function createStarGate(scene, qualityConfig = null) {
       ribbonBaseGeo.dispose();
       ribbonGeo.dispose();
       ribbonMat.dispose();
+      cloudTextures.forEach((t) => t.dispose());
+      nebulaClouds.forEach((c) => c.mat.dispose());
 
       milestoneRings.forEach(r => {
         r.mesh.geometry.dispose();

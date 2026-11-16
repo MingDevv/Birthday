@@ -83,13 +83,24 @@ export function createSpiralGalaxy(scene, quality = {}) {
   const speeds = new Float32Array(parameters.count);
 
   // Hubble Astrophotography Palette
-  const colorCoreLilac = new THREE.Color(0xf6f2ff);   // Cream inner disc
-  const colorSapphire = new THREE.Color(0xc6d8ff);    // Young blue-white arm stars
+  const colorCoreLilac = new THREE.Color(0xf2f5ff);   // Inner disc: neutral white (dim cream reads as brown)
+  const colorSapphire = new THREE.Color(0xb6caff);    // Young blue-white arm stars
   const colorCyanBright = new THREE.Color(0x0ea5e9);  // Vivid Cyan Starburst
   const colorCosmicRose = new THREE.Color(0xff6f9f);  // H-alpha emission knot
+  const colorGold = new THREE.Color(0xffc98a);        // Old golden inner-disc giants
+  const temperatureTints = [new THREE.Color(0xb9ccff), new THREE.Color(0xffffff), new THREE.Color(0xfff0cc), new THREE.Color(0xffc993)];
+
+  // Round 19: star-forming knots — little pink clumps strung along the arms
+  const knotCount = 46;
+  const knots = Array.from({ length: knotCount }, (_, k) => {
+    const radius = 125 + Math.random() * 200;
+    const arm = k % parameters.branches;
+    const angle = (arm / parameters.branches) * Math.PI * 2 + Math.log(radius / 30) * parameters.spin * 1.8 + (Math.random() - 0.5) * 0.12;
+    return { radius, angle, size: 2.5 + Math.random() * 4.5 };
+  });
   const colorUltraviolet = new THREE.Color(0xb98cff); // Violet accent
   const colorDeepIndigo = new THREE.Color(0x7f9cf0);  // Faint outer disc
-  const colorAmber = new THREE.Color(0xece6f7);       // Old inner-disc stars (soft cream)
+  const colorAmber = new THREE.Color(0xffdcae);       // Old inner-disc stars (warm gold)
   const colorWhite = new THREE.Color(0xffffff);       // Pure Diamond Starlight
 
   for (let i = 0; i < parameters.count; i++) {
@@ -129,26 +140,52 @@ export function createSpiralGalaxy(scene, quality = {}) {
     positions[i3 + 1] = spreadY;
     positions[i3 + 2] = Math.sin(initialAngle) * radius + spreadZ;
 
+    // ~4% of stars live in a pink star-forming knot (kept in polar form so they
+    // still ride the differential rotation in the shader)
+    let inKnot = false;
+    if (Math.random() < 0.04) {
+      const kn = knots[i % knotCount];
+      const g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.8;
+      distances[i] = kn.radius + g() * kn.size;
+      angles[i] = kn.angle + (g() * kn.size) / kn.radius;
+      randomness[i3] = 0; randomness[i3 + 2] = 0;
+      randomness[i3 + 1] = g() * kn.size * 0.5;
+      positions[i3] = Math.cos(angles[i]) * distances[i];
+      positions[i3 + 1] = randomness[i3 + 1];
+      positions[i3 + 2] = Math.sin(angles[i]) * distances[i];
+      inKnot = true;
+    }
+
     // Multi-gradient Hubble Color Mapping
     const mixedColor = new THREE.Color();
     // Real spiral-galaxy colours: old gold bulge, white inner disc, young blue arms
-    if (normDist < 0.14) {
-      mixedColor.copy(colorAmber).lerp(colorCoreLilac, normDist / 0.14);
+    if (normDist < 0.05) {
+      mixedColor.copy(colorAmber).lerp(colorCoreLilac, normDist / 0.05);
+    } else if (normDist < 0.22) {
+      mixedColor.copy(colorCoreLilac).lerp(colorSapphire, (normDist - 0.05) / 0.17);
     } else if (normDist < 0.5) {
-      mixedColor.copy(colorCoreLilac).lerp(colorSapphire, (normDist - 0.14) / 0.36);
+      mixedColor.copy(colorSapphire);
     } else {
       mixedColor.copy(colorSapphire).lerp(colorDeepIndigo, (normDist - 0.5) / 0.5);
     }
-    // Hydrogen-alpha knots along the arms, a few violet ones for Khao Hom
+    // every star gets its own temperature; the inner disc leans gold, arms lean blue
+    const tint = Math.random();
+    const tIdx = normDist < 0.05
+      ? (tint < 0.4 ? 3 : tint < 0.8 ? 2 : 1)
+      : (tint < 0.6 ? 0 : tint < 0.9 ? 1 : tint < 0.97 ? 2 : 3);
+    mixedColor.lerp(temperatureTints[tIdx], 0.4);
+    if (normDist < 0.05 && Math.random() < 0.3) mixedColor.lerp(colorGold, 0.6);
+    // pink H-alpha knots, and a few violet accents for Khao Hom
     const knot = Math.random();
-    if (normDist > 0.2 && knot < 0.05) mixedColor.copy(colorCosmicRose);
-    else if (normDist > 0.2 && knot < 0.075) mixedColor.copy(colorUltraviolet);
+    if (inKnot) mixedColor.copy(colorCosmicRose).lerp(colorWhite, Math.random() * 0.25);
+    else if (normDist > 0.2 && knot < 0.015) mixedColor.copy(colorCosmicRose);
+    else if (normDist > 0.2 && knot < 0.025) mixedColor.copy(colorUltraviolet);
 
     // Occasional bright diamond & amber star jewels
     if (Math.random() < 0.08) {
       mixedColor.lerp(colorWhite, 0.75);
-    } else if (Math.random() < 0.05) {
-      mixedColor.lerp(colorAmber, 0.6);
+    } else if (Math.random() < 0.03) {
+      mixedColor.lerp(colorGold, 0.7);    // the odd bright gold giant
     }
 
     const variance = (Math.random() - 0.5) * 0.04;
@@ -156,7 +193,7 @@ export function createSpiralGalaxy(scene, quality = {}) {
     colors[i3 + 1] = Math.min(1.0, Math.max(0.0, mixedColor.g + variance));
     colors[i3 + 2] = Math.min(1.0, Math.max(0.0, mixedColor.b + variance));
 
-    const isJewel = Math.random() < 0.04;
+    const isJewel = inKnot ? Math.random() < 0.3 : Math.random() < 0.04;
     scales[i] = isJewel ? (Math.random() * 2.2 + 1.5) : (Math.random() * 0.95 + 0.55);
     phases[i] = Math.random() * Math.PI * 2;
     speeds[i] = 1.0 + (Math.random() - 0.5) * 0.25;
@@ -204,7 +241,7 @@ export function createSpiralGalaxy(scene, quality = {}) {
         vec4 mvPosition = modelViewMatrix * vec4(x, y, z, 1.0);
         gl_Position = projectionMatrix * mvPosition;
 
-        float twinkle = sin(uTime * 2.2 + aPhase) * 0.25 + 0.75;
+        float twinkle = sin(uTime * (1.4 + fract(aPhase * 7.13) * 1.8) + aPhase) * 0.22 + 0.78;
         float pSize = aScale * (380.0 / -mvPosition.z) * twinkle;
         gl_PointSize = clamp(pSize, 0.8, 10.0);
 
@@ -221,9 +258,9 @@ export function createSpiralGalaxy(scene, quality = {}) {
       void main() {
         vec2 p = (gl_PointCoord - 0.5) * 2.0;
         float d = length(p);
-        float core = exp(-d * d * 24.0);
-        float halo = exp(-d * d * 4.0) * 0.05;
-        float alpha = (core + halo) * vAlpha * 0.42;
+        float core = exp(-d * d * 16.0);
+        float halo = exp(-d * d * 3.5) * 0.12;
+        float alpha = (core + halo) * vAlpha * 0.7;
         if (alpha < 0.003) discard;
         gl_FragColor = vec4(vColor, alpha);
       }
@@ -242,9 +279,9 @@ export function createSpiralGalaxy(scene, quality = {}) {
   coreCanvas.height = 256;
   const coreContext = coreCanvas.getContext('2d');
   const coreGradient = coreContext.createRadialGradient(128, 128, 0, 128, 128, 128);
-  coreGradient.addColorStop(0, 'rgba(246, 242, 255, 0.5)');
-  coreGradient.addColorStop(0.18, 'rgba(205, 185, 255, 0.2)');
-  coreGradient.addColorStop(0.55, 'rgba(150, 120, 220, 0.05)');
+  coreGradient.addColorStop(0, 'rgba(255, 240, 214, 0.55)');
+  coreGradient.addColorStop(0.18, 'rgba(255, 196, 128, 0.24)');
+  coreGradient.addColorStop(0.55, 'rgba(230, 140, 100, 0.06)');
   coreGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
   coreContext.fillStyle = coreGradient;
   coreContext.fillRect(0, 0, 256, 256);
@@ -257,7 +294,7 @@ export function createSpiralGalaxy(scene, quality = {}) {
     depthWrite: false
   });
   const coreSprite = new THREE.Sprite(coreMaterial);
-  coreSprite.scale.set(56, 56, 1);
+  coreSprite.scale.set(84, 84, 1);
   coreSprite.position.z = -105;
   galaxyGroup.add(coreSprite);
 
@@ -425,7 +462,7 @@ export function createSpiralGalaxy(scene, quality = {}) {
       galaxyShaderMaterial.uniforms.uTime.value = time;
       crossMat.uniforms.uTime.value = time;
       const cameraDistance = camera ? camera.position.length() : 120;
-      coreMaterial.opacity = galaxyViewActive ? THREE.MathUtils.smoothstep(cameraDistance, 90, 220) * 0.18 : 0;
+      coreMaterial.opacity = galaxyViewActive ? THREE.MathUtils.smoothstep(cameraDistance, 90, 220) * 0.26 : 0;
 
       // Plan Round 13: the dark dust lanes are galaxy-view furniture. Outside
       // the galaxy view they used to scratch across the new nebula backdrop as

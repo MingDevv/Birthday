@@ -189,6 +189,49 @@ function createCircularGlowTexture() {
  * - Dedicated key & rim lights
  * - Orbiting stardust embers
  */
+// Round 19: one shared key/back light pair lives in the scene for the whole
+// visit. The name texts used to carry their own lights; every show/hide or
+// create/dispose changed the scene's light count, which forces three.js to
+// recompile every lit material (a visible freeze on entering EXPLORE). The
+// texts now only hold anchors; the shared lights follow whichever text is up
+// and drop to zero intensity when none is.
+const textLightRigs = new WeakMap();
+function sharedTextLights(scene) {
+  let rig = textLightRigs.get(scene);
+  if (!rig) {
+    const key = new THREE.DirectionalLight(0xfffaed, 0);
+    const back = new THREE.PointLight(0xc084fc, 0, 180);
+    key.name = 'nameTextKeyLight';
+    back.name = 'nameTextBackLight';
+    scene.add(key, back);
+    rig = { key, back, owner: null };
+    textLightRigs.set(scene, rig);
+  }
+  return rig;
+}
+const anchorWorld = new THREE.Vector3();
+function claimTextLights(scene, meshData) {
+  const rig = sharedTextLights(scene);
+  rig.owner = meshData;
+  followTextLights(scene, meshData);
+}
+function followTextLights(scene, meshData) {
+  const rig = sharedTextLights(scene);
+  if (rig.owner !== meshData) return;
+  meshData.group.updateMatrixWorld();
+  rig.key.position.copy(meshData.keyLight.getWorldPosition(anchorWorld));
+  rig.back.position.copy(meshData.backLight.getWorldPosition(anchorWorld));
+  rig.key.intensity = meshData.keyLight.userData.intensity;
+  rig.back.intensity = meshData.backLight.userData.intensity;
+}
+function releaseTextLights(scene, meshData) {
+  const rig = sharedTextLights(scene);
+  if (rig.owner !== meshData) return;
+  rig.owner = null;
+  rig.key.intensity = 0;
+  rig.back.intensity = 0;
+}
+
 export function buildNameMesh({ isArrival = false } = {}) {
   const group = new THREE.Group();
   group.name = isArrival ? 'arrival3DNameText' : 'giant3DNameText';
@@ -266,12 +309,15 @@ export function buildNameMesh({ isArrival = false } = {}) {
   group.add(glowSprite);
 
   // Dedicated Front Key Light + Soft Purple Backlight tuned to avoid bloom hotspots
-  const keyLight = new THREE.DirectionalLight(0xfffaed, isArrival ? 1.15 : 1.05);
+  // (anchors only: the actual lights are the shared rig above)
+  const keyLight = new THREE.Object3D();
   keyLight.position.set(0, 40, 80);
+  keyLight.userData.intensity = isArrival ? 1.15 : 1.05;
   group.add(keyLight);
 
-  const backLight = new THREE.PointLight(0xc084fc, isArrival ? 0.95 : 0.8, 180);
+  const backLight = new THREE.Object3D();
   backLight.position.set(0, -10, -25);
+  backLight.userData.intensity = isArrival ? 0.95 : 0.8;
   group.add(backLight);
 
   // Orbiting Stardust Sparkles (up to 48 embers)
@@ -366,6 +412,7 @@ export function buildNameMesh({ isArrival = false } = {}) {
 export function createGiant3DNameText(scene) {
   const meshData = buildNameMesh({ isArrival: false });
   const { group, vectorGlyphMeshes, emberMat, glowMat, planeFrontMat, planeExtrusionMat, emberGeo, emberData } = meshData;
+  sharedTextLights(scene);   // the shared lights exist from the very first frame
 
   // Positioned in deep space closer than before (z = -150) and scaled 1.25x for clear prominence
   const basePos = new THREE.Vector3(0, 32, -150);
@@ -385,6 +432,7 @@ export function createGiant3DNameText(scene) {
       if (isVisible) return;
       isVisible = true;
       group.visible = true;
+      claimTextLights(scene, meshData);
       currentTween?.kill();
 
       const targets = [emberMat, glowMat, planeFrontMat, planeExtrusionMat];
@@ -417,6 +465,7 @@ export function createGiant3DNameText(scene) {
         ease: 'power2.in',
         onComplete: () => {
           group.visible = false;
+          releaseTextLights(scene, meshData);
           vectorGlyphMeshes.forEach((m) => { m.visible = false; });
         }
       });
@@ -430,6 +479,7 @@ export function createGiant3DNameText(scene) {
         group.scale.setScalar(targetScale);
       }
       group.position.y = basePos.y + Math.sin(time * 0.7) * 2.5;
+      followTextLights(scene, meshData);
 
       const positions = emberGeo.attributes.position.array;
       for (let i = 0; i < emberData.length; i++) {
@@ -441,6 +491,7 @@ export function createGiant3DNameText(scene) {
     },
 
     dispose() {
+      releaseTextLights(scene, meshData);
       meshData.dispose();
       scene.remove(group);
     }
@@ -504,6 +555,7 @@ export function createArrivalNameReveal(scene, camera, { reducedMotion = false }
         isRevealed = true;
         group.visible = true;
         updateTransform();
+        claimTextLights(scene, meshData);
 
         glowMat.opacity = reducedMotion ? 0.45 : 0;
         emberMat.opacity = reducedMotion ? 0.9 : 0;
@@ -592,6 +644,7 @@ export function createArrivalNameReveal(scene, camera, { reducedMotion = false }
       update(delta, time) {
         if (isDisposed || !group.visible) return;
         updateTransform();
+        followTextLights(scene, meshData);
 
         // Gentle floating embers
         const positions = emberGeo.attributes.position.array;
@@ -611,6 +664,7 @@ export function createArrivalNameReveal(scene, camera, { reducedMotion = false }
           holdDelayedCall = null;
         }
         group.visible = false;
+        releaseTextLights(scene, meshData);
         meshData.dispose();
         scene.remove(group);
       }
