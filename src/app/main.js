@@ -10,6 +10,7 @@ import { makeRng } from './stardust/rng.js';
 import { createStardust } from './stardust/stardust.js';
 import * as shapes from './stardust/shapes.js';
 import { rasterizeText, pointsFromAlphaMask } from './stardust/textPoints.js';
+import { createBackdrop } from './scene/backdrop.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -74,6 +75,11 @@ async function setupCtx(ctx) {
   ctx.stardust = createStardust({ count: ctx.particleCount, rng: ctx.rng, pixelRatio: ctx.renderer.getPixelRatio() });
   ctx.scene.add(ctx.stardust.object);
   ctx.loop.onFrame((dt, t) => ctx.stardust.update(dt, t));
+  ctx.backdrop = createBackdrop({ tier: ctx.tier, camera: ctx.camera, pixelRatio: ctx.renderer.getPixelRatio() });
+  ctx.scene.add(ctx.backdrop.object);
+  ctx.loop.onFrame((dt, t) => ctx.backdrop.update(dt, t));
+  const mood = new URLSearchParams(location.search).get('mood');
+  if (mood) ctx.backdrop.setMood(mood, { duration: 0.01 });
   if (ctx.flags.demo === '1') runShapeDemo(ctx);
 }
 
