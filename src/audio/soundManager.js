@@ -64,7 +64,9 @@ export class SoundManager {
         try {
           this.mediaSource = this.ctx.createMediaElementSource(this.bgmAudio);
           this.mediaSource.connect(this.analyser);
-          this.analyser.connect(this.ctx.destination);
+          this.bgmGain = this.ctx.createGain();
+          this.analyser.connect(this.bgmGain);
+          this.bgmGain.connect(this.ctx.destination);
           if (this.recordDestination) this.analyser.connect(this.recordDestination);
         } catch (error) {
           console.warn('Music analyser unavailable; continuing without beat response.', error);

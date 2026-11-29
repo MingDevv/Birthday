@@ -1,0 +1,136 @@
+import './ui.css';
+
+const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+
+/** Split into user-perceived characters so Thai marks stay with their base. */
+export function splitGraphemes(text) {
+  if (segmenter) return [...segmenter.segment(text)].map((s) => s.segment);
+  return text.match(/[฀-๿][ัิ-ฺ็-๎]*|./gsu) || [];
+}
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+export function createUi(root) {
+  const layer = el('div', 'ui-layer');
+  root.append(layer);
+  const bubble = el('div', 'cat-bubble');
+  layer.append(bubble);
+  let bubbleTimer = 0;
+  const owned = new Set();
+
+  function track(node) { owned.add(node); layer.append(node); return node; }
+
+  return {
+    layer,
+    /** Cat speech: one line, auto-hide. */
+    say(text, { ms = 3500 } = {}) {
+      bubble.textContent = String(text).replace(/\s*\n\s*/g, ' ');
+      bubble.classList.add('on');
+      clearTimeout(bubbleTimer);
+      if (ms > 0) bubbleTimer = setTimeout(() => bubble.classList.remove('on'), ms);
+    },
+    hush() { bubble.classList.remove('on'); },
+    /** Move the bubble near a screen point (the cat). */
+    anchorBubble(x, y) { bubble.style.left = `${x}px`; bubble.style.top = `${y}px`; },
+
+    /** Press-and-hold control with a progress ring. */
+    hold({ label, duration = 1.5, onProgress = () => {}, onDone = () => {}, onPress = () => {}, onRelease = () => {}, className = '' }) {
+      const btn = track(el('button', `hold-btn ${className}`));
+      btn.type = 'button';
+      btn.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="28"/><circle class="ring" cx="32" cy="32" r="28"/></svg><span></span>';
+      btn.querySelector('span').textContent = label;
+      const ring = btn.querySelector('.ring');
+      const C = 2 * Math.PI * 28;
+      ring.style.strokeDasharray = `${C}`;
+      let p = 0; let pressed = false; let done = false; let pointer = null; let timer = 0; let last = 0;
+      const render = () => { ring.style.strokeDashoffset = `${C * (1 - p)}`; };
+      const tick = () => {
+        const now = Date.now(); const dt = Math.min(0.1, (now - last) / 1000); last = now;
+        if (pressed) p = Math.min(1, p + dt / duration);
+        else p = Math.max(0, p - dt / (duration * 0.6));
+        onProgress(p); render();
+        if (pressed && p >= 1 && !done) { done = true; onDone(); }
+        if (pressed || p > 0) timer = setTimeout(tick, 16); else timer = 0;
+      };
+      const start = () => { if (!timer) { last = Date.now(); timer = setTimeout(tick, 16); } };
+      const down = (e) => {
+        if (pointer !== null || done) return;
+        pointer = e.pointerId ?? 1; pressed = true; btn.classList.add('pressed'); onPress(); start();
+        e.preventDefault?.();
+      };
+      const up = (e) => {
+        if (pointer === null || (e.pointerId !== undefined && e.pointerId !== pointer)) return;
+        pointer = null; pressed = false; btn.classList.remove('pressed'); onRelease(); start();
+      };
+      btn.addEventListener('pointerdown', down);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+      render();
+      return {
+        el: btn,
+        get pressed() { return pressed; },
+        get progress() { return p; },
+        setLabel(t) { btn.querySelector('span').textContent = t; },
+        dispose() {
+          clearTimeout(timer); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+          btn.classList.add('out'); setTimeout(() => btn.remove(), 400); owned.delete(btn);
+        }
+      };
+    },
+
+    /** Handwriting reveal; tap anywhere to finish instantly. */
+    write(container, lines, { cps = 18, lineClass = 'line' } = {}) {
+      const glyphs = [];
+      container.classList.add('writing');
+      for (const line of lines) {
+        const row = el('div', lineClass);
+        for (const g of splitGraphemes(line)) {
+          const s = el('span', g.trim() ? 'g' : 'g sp', g);
+          row.append(s); glyphs.push(s);
+        }
+        container.append(row);
+      }
+      return new Promise((resolve) => {
+        let i = 0; let timer = 0;
+        const finish = () => {
+          clearTimeout(timer);
+          document.removeEventListener('pointerdown', skip, true);
+          for (; i < glyphs.length; i++) glyphs[i].classList.add('on');
+          resolve();
+        };
+        const skip = () => finish();
+        const step = () => {
+          if (i >= glyphs.length) return finish();
+          glyphs[i++].classList.add('on');
+          timer = setTimeout(step, 1000 / cps);
+        };
+        document.addEventListener('pointerdown', skip, true);
+        step();
+      });
+    },
+
+    /** A text panel in the middle of the screen. */
+    panel(className = '') { return track(el('div', `panel ${className}`)); },
+    button({ label, onClick, className = '' }) {
+      const b = track(el('button', `soft-btn ${className}`, label));
+      b.type = 'button';
+      b.addEventListener('click', (e) => { e.stopPropagation(); onClick?.(e); });
+      return b;
+    },
+    remove(node) { if (!node) return; node.classList.add('out'); setTimeout(() => node.remove(), 450); owned.delete(node); },
+    clear() { for (const n of owned) { n.classList.add('out'); setTimeout(() => n.remove(), 450); } owned.clear(); this.hush(); },
+
+    /** The only permanent control. */
+    muteButton(sfx) {
+      const b = el('button', 'mute-btn');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'เปิด/ปิดเสียง');
+      const paint = () => { b.textContent = sfx.muted ? '♪̸' : '♪'; b.classList.toggle('off', sfx.muted); };
+      b.addEventListener('click', (e) => { e.stopPropagation(); sfx.toggleMute(); paint(); });
+      b.addEventListener('pointerdown', (e) => e.stopPropagation());
+      paint();
+      layer.append(b);
+      return b;
+    }
+  };
+}

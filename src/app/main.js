@@ -11,6 +11,9 @@ import { createStardust } from './stardust/stardust.js';
 import * as shapes from './stardust/shapes.js';
 import { rasterizeText, pointsFromAlphaMask } from './stardust/textPoints.js';
 import { createBackdrop } from './scene/backdrop.js';
+import { createUi } from './ui/ui.js';
+import { createSfx } from './audio/sfx.js';
+import { MEMORIES } from './content.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -80,7 +83,20 @@ async function setupCtx(ctx) {
   ctx.loop.onFrame((dt, t) => ctx.backdrop.update(dt, t));
   const mood = new URLSearchParams(location.search).get('mood');
   if (mood) ctx.backdrop.setMood(mood, { duration: 0.01 });
+  ctx.ui = createUi(ctx.uiRoot);
+  ctx.sfx = createSfx();
+  ctx.ui.muteButton(ctx.sfx);
   if (ctx.flags.demo === '1') runShapeDemo(ctx);
+  if (ctx.flags.demo === 'ui') {
+    ctx.backdrop.setMood('sky', { duration: 0.01 });
+    ctx.ui.say('ลากนิ้วโยงดาวตามที่กะพริบ', { ms: 0 });
+    ctx.ui.hold({ label: 'กดค้างเพื่อวาร์ป', duration: 1.5 });
+    const m = MEMORIES[0];
+    const panel = ctx.ui.panel();
+    ctx.ui.write(panel, [m.title, m.thaiSubtitle, m.quote], { cps: 400 }).then(() => {
+      const rows = panel.querySelectorAll('.line'); rows[0].classList.add('title'); rows[1].classList.add('sub'); rows[2].classList.add('quote');
+    });
+  }
 }
 
 async function runShapeDemo(ctx) {
