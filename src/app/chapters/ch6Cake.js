@@ -21,7 +21,7 @@ export function createChapter6({ openMic = realOpenMic, nextTap = realNextTap } 
       backdrop.setMood('ending', { duration: 2 });
       camera.position.set(0, 0, 10); camera.lookAt(0, 0, 0);
       const obj = stardust.object;
-      obj.position.set(0, camera.aspect < 1 ? 0.75 : 0.1, 0); obj.rotation.set(0.42, 0, 0); obj.scale.setScalar(ctx.fitScale * (camera.aspect < 1 ? 0.9 : 1.05));
+      obj.position.set(0, camera.aspect < 1 ? 0.75 : 0.45, 0); obj.rotation.set(0.42, 0, 0); obj.scale.setScalar(ctx.fitScale * (camera.aspect < 1 ? 0.9 : 0.72));
       stardust.uniforms.uWind.value = 0;
       sfx.duck(true);
 

@@ -9,7 +9,9 @@ function keypad(ctx) {
   return new Promise((resolve) => {
     const pc = createPasscode();
     const panel = ui.panel('keypad');
-    panel.innerHTML = '<div class="kp-title">รหัสลับของขวัญ</div><div class="kp-dots"></div><div class="kp-grid"></div>';
+    panel.innerHTML = '<div class="kp-title">รหัสลับของขวัญ</div><div class="kp-dots"></div><div class="kp-msg"></div><div class="kp-grid"></div>';
+    const msg = panel.querySelector('.kp-msg');
+    msg.textContent = CAT_LINES.passcode;
     const dots = panel.querySelector('.kp-dots');
     for (let i = 0; i < 6; i++) dots.append(document.createElement('i'));
     const paint = (n) => [...dots.children].forEach((d, i) => d.classList.toggle('on', i < n));
@@ -29,7 +31,8 @@ function keypad(ctx) {
         else if (r.status === 'wrong') {
           panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');
           setTimeout(() => paint(0), 250);
-          cat.say(r.showHint ? CAT_LINES.hint : CAT_LINES.wrong, { ms: r.showHint ? 0 : 2500 });
+          msg.textContent = r.showHint ? CAT_LINES.hint : CAT_LINES.wrong;
+          msg.classList.toggle('hint', r.showHint);
         }
       });
       grid.append(b);
@@ -55,7 +58,6 @@ export function createChapter1() {
       if (!progress.unlocked && !flags.skipGate) {
         stardust.uniforms.uOpacity.value = 0.4;
         stardust.morphTo(scatter(n, rng, 3.2), { duration: 2 });
-        cat.say(CAT_LINES.passcode, { ms: 0 });
         await keypad(ctx);
         progress.setUnlocked();
         ui.hush();

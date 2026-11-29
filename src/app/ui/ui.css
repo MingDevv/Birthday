@@ -54,7 +54,9 @@
 
 .keypad { top: 40%; pointer-events: auto; }
 .keypad .kp-title { font-weight: 700; font-size: 22px; margin-bottom: 14px; text-shadow: 0 0 18px var(--glow); }
-.keypad .kp-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 26px; }
+.keypad .kp-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 10px; }
+.keypad .kp-msg { min-height: 22px; margin-bottom: 14px; font-size: 15px; opacity: .85; }
+.keypad .kp-msg.hint { color: #ffe3f0; opacity: 1; text-shadow: 0 0 12px #ff9ccf; }
 .keypad .kp-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(255, 236, 246, .6); transition: background .2s, box-shadow .2s; }
 .keypad .kp-dots i.on { background: #ffe3f0; box-shadow: 0 0 12px #ff9ccf, 0 0 24px #ff9ccf; border-color: transparent; }
 .keypad .kp-grid { display: grid; grid-template-columns: repeat(3, 66px); gap: 10px 24px; justify-content: center; }
