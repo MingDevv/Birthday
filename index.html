@@ -3,32 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120a2e">
   <title>ดาวลูกหมู-001 · สุขสันต์วันเกิดข้าวหอม</title>
-  <meta name="description" content="เดินทางผ่านกาแล็กซีสู่ดาวลูกหมู-001 และสำรวจ 5 ดาวเคราะห์แห่งความทรงจำ เพื่อเซอร์ไพรส์วันเกิดข้าวหอม">
+  <meta name="description" content="ของขวัญวันเกิด 16 ปีของข้าวหอม">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ดาวลูกหมู-001 · สุขสันต์วันเกิดข้าวหอม">
-  <meta property="og:description" content="เดินทางผ่านกาแล็กซีสู่ดาวลูกหมู-001 และสำรวจ 5 ดาวเคราะห์แห่งความทรงจำ เพื่อเซอร์ไพรส์วันเกิดข้าวหอม">
-  <meta property="og:url" content="https://birthday-pi-wheat.vercel.app/">
-  <meta property="og:image" content="https://birthday-pi-wheat.vercel.app/og-birthday.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='%23b98cff'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+  <meta property="og:description" content="ของขวัญวันเกิด 16 ปีของข้าวหอม">
+  <meta property="og:url" content="https://mingdevv.github.io/Birthday/">
+  <meta property="og:image" content="https://mingdevv.github.io/Birthday/og-birthday.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='%23ff9ccf'/></svg>">
+  <link rel="preload" href="./fonts/Mali-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <style>
+    @font-face { font-family: 'Mali'; src: url('./fonts/Mali-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'Mali'; src: url('./fonts/Mali-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #120a2e; overscroll-behavior: none; }
+    body { font-family: 'Mali', sans-serif; color: #fff4fa; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: none; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #ui { position: fixed; inset: 0; pointer-events: none; }
+    .no-webgl { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 20px;
+      background: linear-gradient(180deg, #120a2e 0%, #3a1f6b 55%, #b5649c 88%, #f3b3c4 100%); text-shadow: 0 0 18px rgba(255,190,230,.8); }
+  </style>
 </head>
 <body>
-  <div id="asset-loading" class="asset-loading" role="status" aria-live="polite">
-    <div class="asset-loading-card">
-      <span>กำลังเตรียมดาวลูกหมู-001…</span>
-      <div class="asset-loading-track"><div class="asset-loading-bar"></div></div>
-    </div>
-  </div>
-  <!-- 3D WebGL Canvas -->
-  <canvas id="webgl-canvas"></canvas>
-
-  <!-- Application Entry Point -->
-  <script type="module" src="/src/main.js"></script>
+  <canvas id="stage"></canvas>
+  <div id="ui"></div>
+  <script type="module" src="/src/app/main.js"></script>
 </body>
 </html>

@@ -7,7 +7,9 @@
     "dev": "vite --host --port 5173",
     "build": "vite build",
     "preview": "vite preview",
-    "visual:qa": "node scripts/visual-qa.mjs"
+    "visual:qa": "node scripts/visual-qa.mjs",
+    "test": "vitest run",
+    "qa:v2": "node scripts/qa-v2.mjs"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
@@ -15,10 +17,12 @@
     "three": "^0.169.0"
   },
   "devDependencies": {
+    "jsdom": "^25.0.1",
     "lil-gui": "^0.21.0",
     "playwright": "^1.64.1",
     "pngjs": "^7.0.0",
     "stats.js": "^0.17.0",
-    "vite": "^6.4.5"
+    "vite": "^6.4.5",
+    "vitest": "^2.1.9"
   }
 }
