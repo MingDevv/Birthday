@@ -9,9 +9,8 @@ export function keypad(ctx) {
   return new Promise((resolve) => {
     const pc = createPasscode();
     const panel = ui.panel('keypad');
-    panel.innerHTML = '<div class="kp-title">รหัสลับของขวัญ</div><div class="kp-dots"></div><div class="kp-msg"></div><div class="kp-grid"></div>';
+    panel.innerHTML = '<div class="kp-title">รหัสลับของขวัญ</div><p class="kp-sub">ใส่ <strong>วันเกิดของคนที่ส่งลิงก์นี้มาให้คุณ</strong><br><span>(ตัวเลขวัน/เดือน/ปี เช่น 010142)</span></p><div class="kp-dots"></div><div class="kp-msg"></div><div class="kp-grid"></div>';
     const msg = panel.querySelector('.kp-msg');
-    msg.textContent = CAT_LINES.passcode;
     const dots = panel.querySelector('.kp-dots');
     for (let i = 0; i < 6; i++) dots.append(document.createElement('i'));
     const paint = (n) => [...dots.children].forEach((d, i) => d.classList.toggle('on', i < n));

@@ -119,6 +119,16 @@ export function gateRing(n, rng) {
 }
 
 /** Pastel 3-arm spiral galaxy in the xz plane, radius up to ~6.2, warm core. */
+// Vivid galaxy palette: gold core → hot pink → violet → electric blue at the rim.
+const G_CORE = ['#fff1d6', '#ffd59a', '#ffb7c8'].map(hex);
+const G_RAMP = ['#ff4fb8', '#ff5fd0', '#c94dff', '#9a5bff', '#6b6bff', '#4fa8ff'].map(hex);
+const G_KNOT = ['#ff8fd2', '#ffd1ec', '#9fd8ff'].map(hex);
+function rampAt(k) {
+  const x = Math.min(0.999, Math.max(0, k)) * (G_RAMP.length - 1);
+  const i = Math.floor(x);
+  return mixc(G_RAMP[i], G_RAMP[i + 1], x - i);
+}
+
 export function galaxy(n, rng) {
   const s = alloc(n);
   const R = 6.2;
@@ -128,7 +138,7 @@ export function galaxy(n, rng) {
       const r = Math.min(1.1, 0.05 + Math.abs(gauss(rng)) * 0.5);
       const th = rng() * Math.PI * 2; const ph = Math.acos(2 * rng() - 1);
       put(s, i, r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.55, r * Math.sin(ph) * Math.sin(th),
-        scaleC(mixc(pick(rng, WARM), PINK, rng() * 0.3), 0.55 + 0.4 * Math.min(1, r * 1.5)), 0.5 + rng() * 0.9);
+        scaleC(mixc(pick(rng, G_CORE), G_RAMP[0], Math.min(1, r * 0.8) * rng()), 0.7 + 0.3 * Math.min(1, r * 1.5)), 0.5 + rng() * 0.9);
       continue;
     }
     const arm = (rng() * 3) | 0;
@@ -139,12 +149,13 @@ export function galaxy(n, rng) {
     const x = r * Math.cos(th); const z = r * Math.sin(th);
     const v = rng();
     let col; let size = 0.5 + rng() * 1.1;
-    if (v < 0.03) { col = mixc(PINK, WHITE, rng() * 0.3); size = 1.6 + rng() * 1.4; }         // star-forming knots
-    else if (v < 0.13) { col = scaleC(mixc(LAV, PINK, rng()), 0.22); size = 1.2 + rng(); }      // dust lanes
+    const k = Math.min(1, r / R);
+    if (v < 0.035) { col = mixc(pick(rng, G_KNOT), WHITE, rng() * 0.35); size = 1.6 + rng() * 1.6; }   // star-forming knots
+    else if (v < 0.13) { col = scaleC(rampAt(k), 0.12); size = 1.2 + rng(); }                         // dark dust lanes
     else {
-      const k = Math.min(1, r / R);
-      const armCol = rng() < 0.5 ? mixc(LAV, PINK, rng()) : pick(rng, DUST);
-      col = mixc(mixc(pick(rng, WARM), armCol, Math.min(1, k * 2.4)), WHITE, rng() * 0.15);
+      // inner arms still warm from the core, then the vivid ramp; small jitter keeps it from banding
+      const base = rampAt(k * 1.05 + (rng() - 0.5) * 0.18);
+      col = mixc(mixc(pick(rng, G_CORE), base, Math.min(1, k * 3.2)), WHITE, Math.pow(rng(), 3) * 0.3);
     }
     put(s, i, x, yy, z, col, size);
   }

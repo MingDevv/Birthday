@@ -19,7 +19,7 @@ export function createChapter2() {
   return {
     id: 2,
     async run(ctx) {
-      const { stardust, backdrop, ui, cat, sfx, camera, scene, loop, rng } = ctx;
+      const { stardust, backdrop, ui, cat, sfx, camera, scene, loop, rng, renderer } = ctx;
       const n = stardust.count;
       const obj = stardust.object;
       backdrop.setMood('space', { duration: 2 });
@@ -31,7 +31,7 @@ export function createChapter2() {
       const ringSpin = loop.onFrame((dt) => { obj.rotation.z += dt * 0.25; });
       cleanups.push(ringSpin);
 
-      tunnel = createWarpTunnel();
+      tunnel = createWarpTunnel({ tier: ctx.tier, pixelRatio: renderer.getPixelRatio() });
       scene.add(tunnel.object);
       cleanups.push(loop.onFrame((dt, t) => tunnel.update(dt, t, camera.aspect)));
 
