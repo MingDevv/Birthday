@@ -16,6 +16,7 @@ import { createSfx } from './audio/sfx.js';
 import { MEMORIES, CAT_LINES } from './content.js';
 import { createCatGuide } from './scene/catGuide.js';
 import { createChapter1 } from './chapters/ch1Gift.js';
+import { createChapter2 } from './chapters/ch2Warp.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -53,7 +54,18 @@ async function boot() {
   };
   bindResize({ renderer, camera, onResize: (w, h, s) => { ctx.fitScale = s; ctx.onResize?.(w, h, s); } });
 
-  const loop = createLoop({ renderer, scene, camera, render: () => ctx.render ? ctx.render() : renderer.render(scene, camera) });
+  // pass 1: world (layer 0); pass 2: overlay actors like the cat (layer 1) on a cleared depth buffer
+  renderer.autoClear = false;
+  const renderAll = () => {
+    renderer.clear();
+    camera.layers.set(0);
+    renderer.render(scene, camera);
+    renderer.clearDepth();
+    camera.layers.set(1);
+    renderer.render(scene, camera);
+    camera.layers.set(0);
+  };
+  const loop = createLoop({ renderer, scene, camera, render: () => (ctx.render ? ctx.render() : renderAll()) });
   ctx.loop = loop;
   const governor = createFrameGovernor({ renderer, composer: { setPixelRatio() {}, setSize() {} }, initialConfig: quality, onTierChange: (q) => { ctx.tier = q.tier; } });
   loop.onFrame((dt) => governor.update(dt));
@@ -74,7 +86,7 @@ async function boot() {
 
 /** Chapter list. */
 async function loadChapters() {
-  return [createChapter1()];
+  return [createChapter1(), createChapter2()];
 }
 /** Shared scene objects (stardust, backdrop, ui, cat, sfx). */
 async function setupCtx(ctx) {

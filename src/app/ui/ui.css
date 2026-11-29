@@ -65,3 +65,8 @@
 .keypad button.blank { visibility: hidden; }
 .keypad.shake { animation: kpShake .4s; }
 @keyframes kpShake { 0%,100% { transform: translate(-50%, -50%); } 25% { transform: translate(calc(-50% - 10px), -50%); } 75% { transform: translate(calc(-50% + 10px), -50%); } }
+
+.panel.year { top: 24%; font-weight: 700; font-size: 64px; letter-spacing: .02em; text-shadow: 0 0 24px rgba(255, 170, 220, .9), 0 0 60px rgba(201, 182, 255, .6); }
+.panel.year.pop { animation: yearPop .35s ease-out; }
+.panel.year.final { transition: opacity 1.2s, transform 1.2s; opacity: 0; transform: translate(-50%, -80%) scale(1.3); }
+@keyframes yearPop { 0% { transform: translate(-50%, -50%) scale(1.25); } 100% { transform: translate(-50%, -50%) scale(1); } }

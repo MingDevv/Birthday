@@ -21,7 +21,7 @@ void main() {
   gl_FragColor = vec4(rim * (0.3 + f) + spec, a);
 }`;
 
-const CAT_SCALE = 0.045;
+const CAT_SCALE = 0.04;
 const DEPTH = 6;
 
 /**
@@ -47,6 +47,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
   helmet.position.copy(helmetHome);
   body.add(helmet);
   root.visible = false;
+  root.traverse((o) => { o.renderOrder = o === helmet ? 21 : 20; o.layers.set(1); });
   camera.add(root);
 
   const pos = new THREE.Vector3(); const target = new THREE.Vector3();
@@ -61,7 +62,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
   }
   function computeHome() {
     const { w, h } = visibleHalf();
-    homeSpot = new THREE.Vector3(-w + 1.0, -h + 0.95, -DEPTH);
+    homeSpot = new THREE.Vector3(-w + 0.72, -h + 1.75, -DEPTH);
     return homeSpot;
   }
   function glide(to, duration = 1.2) {
@@ -74,6 +75,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
 
   return {
     object: root,
+    get visible() { return root.visible; },
     async enter() {
       computeHome();
       root.visible = true;

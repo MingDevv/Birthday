@@ -124,11 +124,11 @@ export function galaxy(n, rng) {
   const R = 6.2;
   for (let i = 0; i < n; i++) {
     const u = rng();
-    if (u < 0.2) { // bulge
-      const r = Math.min(1.1, Math.abs(gauss(rng)) * 0.42);
+    if (u < 0.12) { // bulge
+      const r = Math.min(1.1, 0.05 + Math.abs(gauss(rng)) * 0.5);
       const th = rng() * Math.PI * 2; const ph = Math.acos(2 * rng() - 1);
       put(s, i, r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.55, r * Math.sin(ph) * Math.sin(th),
-        mixc(pick(rng, WARM), WHITE, rng() * 0.35), 0.8 + rng() * 1.4);
+        scaleC(mixc(pick(rng, WARM), PINK, rng() * 0.3), 0.55 + 0.4 * Math.min(1, r * 1.5)), 0.5 + rng() * 0.9);
       continue;
     }
     const arm = (rng() * 3) | 0;
@@ -141,7 +141,11 @@ export function galaxy(n, rng) {
     let col; let size = 0.5 + rng() * 1.1;
     if (v < 0.03) { col = mixc(PINK, WHITE, rng() * 0.3); size = 1.6 + rng() * 1.4; }         // star-forming knots
     else if (v < 0.13) { col = scaleC(mixc(LAV, PINK, rng()), 0.22); size = 1.2 + rng(); }      // dust lanes
-    else { const k = Math.min(1, r / R); col = mixc(mixc(pick(rng, WARM), pick(rng, DUST), Math.min(1, k * 2.2)), WHITE, rng() * 0.25); }
+    else {
+      const k = Math.min(1, r / R);
+      const armCol = rng() < 0.5 ? mixc(LAV, PINK, rng()) : pick(rng, DUST);
+      col = mixc(mixc(pick(rng, WARM), armCol, Math.min(1, k * 2.4)), WHITE, rng() * 0.15);
+    }
     put(s, i, x, yy, z, col, size);
   }
   return s;
