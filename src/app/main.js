@@ -15,6 +15,7 @@ import { createUi } from './ui/ui.js';
 import { createSfx } from './audio/sfx.js';
 import { MEMORIES, CAT_LINES } from './content.js';
 import { createCatGuide } from './scene/catGuide.js';
+import { CONSTELLATIONS } from './data/constellations.js';
 import { createChapter1 } from './chapters/ch1Gift.js';
 import { createChapter2 } from './chapters/ch2Warp.js';
 
@@ -110,6 +111,15 @@ async function setupCtx(ctx) {
   });
   const prevResize = ctx.onResize;
   ctx.onResize = (w, h, s) => { prevResize?.(w, h, s); ctx.cat.onResize(); };
+  if (ctx.flags.demo === 'drawings') {
+    const lines = [];
+    CONSTELLATIONS.forEach((c, k) => {
+      const ox = (k % 2) * 1.05 - 0.525; const oy = 0.75 - Math.floor(k / 2) * 0.75;
+      for (const l of c.drawing) lines.push(l.map(([x, y]) => [ox + x * 0.32, oy + y * 0.32]));
+    });
+    ctx.stardust.set(shapes.drawing(lines, ctx.stardust.count, ctx.rng, { jitter: 0.004 }));
+    ctx.stardust.object.scale.setScalar(ctx.fitScale * 1.6);
+  }
   if (ctx.flags.demo === 'cat') {
     ctx.backdrop.setMood('sky', { duration: 0.01 });
     ctx.cat.enter().then(() => ctx.cat.say(CAT_LINES.arrive, { ms: 0 }));
