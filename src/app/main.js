@@ -22,6 +22,8 @@ import { createChapter3 } from './chapters/ch3Sky.js';
 import { createChapter4 } from './chapters/ch4Memories.js';
 import { createChapter5 } from './chapters/ch5Supernova.js';
 import { createChapter6 } from './chapters/ch6Cake.js';
+import { createChapter7 } from './chapters/ch7Ending.js';
+import { createReplayMenu, shouldShowReplay } from './ending/replayMenu.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -86,12 +88,16 @@ async function boot() {
   ctx.director = director;
   window.__director = flags.qa ? director : undefined;
   await setupCtx(ctx);
-  if (!flags.demo) director.start(flags.ch || 1);
+  if (flags.demo) return;
+  if (shouldShowReplay(ctx.progress, flags)) {
+    const menu = createReplayMenu({ root: document.body, onPick: (n) => { menu.hide(); director.start(n); } });
+    menu.show();
+  } else director.start(flags.ch || 1);
 }
 
 /** Chapter list. */
 async function loadChapters() {
-  return [createChapter1(), createChapter2(), createChapter3(), createChapter4(), createChapter5(), createChapter6()];
+  return [createChapter1(), createChapter2(), createChapter3(), createChapter4(), createChapter5(), createChapter6(), createChapter7()];
 }
 /** Shared scene objects (stardust, backdrop, ui, cat, sfx). */
 async function setupCtx(ctx) {
