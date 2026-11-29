@@ -13,7 +13,8 @@ import { rasterizeText, pointsFromAlphaMask } from './stardust/textPoints.js';
 import { createBackdrop } from './scene/backdrop.js';
 import { createUi } from './ui/ui.js';
 import { createSfx } from './audio/sfx.js';
-import { MEMORIES } from './content.js';
+import { MEMORIES, CAT_LINES } from './content.js';
+import { createCatGuide } from './scene/catGuide.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -86,6 +87,18 @@ async function setupCtx(ctx) {
   ctx.ui = createUi(ctx.uiRoot);
   ctx.sfx = createSfx();
   ctx.ui.muteButton(ctx.sfx);
+  ctx.scene.add(ctx.camera);
+  ctx.cat = createCatGuide({ tier: ctx.tier, ui: ctx.ui, sfx: ctx.sfx, camera: ctx.camera });
+  ctx.loop.onFrame((dt, t) => ctx.cat.update(dt, t));
+  ctx.renderer.domElement.addEventListener('pointerdown', (e) => {
+    ctx.cat.hit((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  });
+  const prevResize = ctx.onResize;
+  ctx.onResize = (w, h, s) => { prevResize?.(w, h, s); ctx.cat.onResize(); };
+  if (ctx.flags.demo === 'cat') {
+    ctx.backdrop.setMood('sky', { duration: 0.01 });
+    ctx.cat.enter().then(() => ctx.cat.say(CAT_LINES.arrive, { ms: 0 }));
+  }
   if (ctx.flags.demo === '1') runShapeDemo(ctx);
   if (ctx.flags.demo === 'ui') {
     ctx.backdrop.setMood('sky', { duration: 0.01 });
