@@ -20,6 +20,8 @@ import { createChapter1 } from './chapters/ch1Gift.js';
 import { createChapter2 } from './chapters/ch2Warp.js';
 import { createChapter3 } from './chapters/ch3Sky.js';
 import { createChapter4 } from './chapters/ch4Memories.js';
+import { createChapter5 } from './chapters/ch5Supernova.js';
+import { createChapter6 } from './chapters/ch6Cake.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -89,7 +91,7 @@ async function boot() {
 
 /** Chapter list. */
 async function loadChapters() {
-  return [createChapter1(), createChapter2(), createChapter3(), createChapter4()];
+  return [createChapter1(), createChapter2(), createChapter3(), createChapter4(), createChapter5(), createChapter6()];
 }
 /** Shared scene objects (stardust, backdrop, ui, cat, sfx). */
 async function setupCtx(ctx) {

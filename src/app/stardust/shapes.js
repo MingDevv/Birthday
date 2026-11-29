@@ -195,8 +195,8 @@ export function starWithRing(n, rng, ringText = null) {
     if (textCount && u < 0.75) {
       const k = ((rng() * textCount) | 0) * 2;
       const tx = ringText[k]; const ty = ringText[k + 1];
-      const R = 1.0; const a = Math.PI / 2 - tx * 1.15;
-      x = R * Math.cos(a); z = R * Math.sin(a); y = ty * 1.15 * R;
+      const R = 1.0; const a = Math.PI / 2 - tx * 0.95;
+      x = R * Math.cos(a); z = R * Math.sin(a); y = ty * 0.95 * R;
       col = mixc(WHITE, PINK, rng() * 0.3); size = 0.7 + rng() * 0.5;
     } else {
       const R = 0.7 + rng() * 0.38; const a = rng() * Math.PI * 2;
@@ -217,42 +217,41 @@ export function candlePositions(count = 16) {
   });
 }
 
-/** Three-tier cake with candles; flames only for lit candles (tag FLAME). */
+/** Three-tier cake with candles; flames only for lit candles (tag FLAME).
+ *  Every point draws the same 8 randoms regardless of `lit`, so re-lighting/extinguishing only moves flame points. */
 export function cake(n, rng, { candles = 16, lit = Array(candles).fill(true) } = {}) {
   const s = alloc(n);
   const tiers = [{ r: 0.8, y0: -0.9, y1: -0.55 }, { r: 0.6, y0: -0.55, y1: -0.25 }, { r: 0.42, y0: -0.25, y1: 0 }];
   const cp = candlePositions(candles);
-  const litIdx = cp.map((_, k) => k).filter((k) => lit[k]);
+  const r = new Float64Array(8);
   for (let i = 0; i < n; i++) {
-    const u = rng();
-    if (u < 0.08) { // flames
-      if (!litIdx.length) {
-        const [cx, cz] = cp[(rng() * candles) | 0];
-        put(s, i, cx, CAKE_WICK_TOP, cz, scaleC(WARM[1], 0.3), 0.2, 2);
-        continue;
-      }
-      const [cx, cz] = cp[pick(rng, litIdx)];
-      const h = Math.pow(rng(), 0.7); const w = 0.035 * Math.sin(Math.PI * Math.min(1, h * 1.1 + 0.05));
-      const a = rng() * Math.PI * 2;
-      put(s, i, cx + Math.cos(a) * w * rng(), CAKE_WICK_TOP + 0.005 + h * 0.17, cz + Math.sin(a) * w * rng(),
+    for (let k = 0; k < 8; k++) r[k] = rng();
+    const u = r[0];
+    if (u < 0.08) { // flames, bound to one candle
+      const ci = Math.min(candles - 1, (r[1] * candles) | 0);
+      const [cx, cz] = cp[ci];
+      if (!lit[ci]) { put(s, i, cx, CAKE_WICK_TOP, cz, scaleC(WARM[1], 0.25), 0.15, 2); continue; }
+      const h = Math.pow(r[2], 0.7); const w = 0.035 * Math.sin(Math.PI * Math.min(1, h * 1.1 + 0.05));
+      const a = r[3] * Math.PI * 2;
+      put(s, i, cx + Math.cos(a) * w * r[4], CAKE_WICK_TOP + 0.005 + h * 0.17, cz + Math.sin(a) * w * r[4],
         mixc(WHITE, WARM[1], h), 1.1 + (1 - h) * 1.2, 2);
     } else if (u < 0.2) { // candles
-      const [cx, cz] = cp[(rng() * candles) | 0];
-      const yy = rng() * (CAKE_WICK_TOP - 0.02);
-      const a = rng() * Math.PI * 2;
+      const [cx, cz] = cp[Math.min(candles - 1, (r[1] * candles) | 0)];
+      const yy = r[2] * (CAKE_WICK_TOP - 0.02);
+      const a = r[3] * Math.PI * 2;
       const stripe = Math.sin(yy * 60) > 0;
-      put(s, i, cx + Math.cos(a) * 0.014, yy, cz + Math.sin(a) * 0.014, stripe ? LAV : WHITE, 0.6 + rng() * 0.4);
+      put(s, i, cx + Math.cos(a) * 0.014, yy, cz + Math.sin(a) * 0.014, stripe ? LAV : WHITE, 0.6 + r[4] * 0.4);
     } else if (u < 0.3) { // frosting drips + rims
-      const t = tiers[(rng() * 3) | 0]; const a = rng() * Math.PI * 2;
-      const drip = Math.max(0, Math.sin(a * 9 + t.r * 7)) * 0.1 * rng();
-      put(s, i, Math.cos(a) * (t.r + 0.01), t.y1 - drip, Math.sin(a) * (t.r + 0.01), mixc(PINK, WHITE, rng() * 0.4), 0.9 + rng() * 0.6);
+      const t = tiers[(r[1] * 3) | 0]; const a = r[2] * Math.PI * 2;
+      const drip = Math.max(0, Math.sin(a * 9 + t.r * 7)) * 0.1 * r[3];
+      put(s, i, Math.cos(a) * (t.r + 0.01), t.y1 - drip, Math.sin(a) * (t.r + 0.01), mixc(PINK, WHITE, r[4] * 0.4), 0.9 + r[5] * 0.6);
     } else if (u < 0.36) { // sprinkles on top surfaces
-      const t = tiers[(rng() * 3) | 0]; const a = rng() * Math.PI * 2; const r = Math.sqrt(rng()) * t.r;
-      put(s, i, Math.cos(a) * r, t.y1 + 0.005, Math.sin(a) * r, pick(rng, DUST), 1 + rng() * 0.8);
+      const t = tiers[(r[1] * 3) | 0]; const a = r[2] * Math.PI * 2; const rr = Math.sqrt(r[3]) * t.r;
+      put(s, i, Math.cos(a) * rr, t.y1 + 0.005, Math.sin(a) * rr, DUST[(r[4] * DUST.length) | 0], 1 + r[5] * 0.8);
     } else { // tier sides & tops
-      const t = tiers[rng() < 0.45 ? 0 : rng() < 0.6 ? 1 : 2]; const a = rng() * Math.PI * 2;
-      if (rng() < 0.75) put(s, i, Math.cos(a) * t.r, t.y0 + rng() * (t.y1 - t.y0), Math.sin(a) * t.r, scaleC(mixc(LAV, WARM[0], rng() * 0.5), 0.55 + rng() * 0.3), 0.5 + rng() * 0.5);
-      else { const r = Math.sqrt(rng()) * t.r; put(s, i, Math.cos(a) * r, t.y1, Math.sin(a) * r, scaleC(WHITE, 0.6), 0.5 + rng() * 0.4); }
+      const t = tiers[r[1] < 0.45 ? 0 : r[2] < 0.6 ? 1 : 2]; const a = r[3] * Math.PI * 2;
+      if (r[4] < 0.75) put(s, i, Math.cos(a) * t.r, t.y0 + r[5] * (t.y1 - t.y0), Math.sin(a) * t.r, scaleC(mixc(LAV, WARM[0], r[6] * 0.5), 0.55 + r[7] * 0.3), 0.5 + r[5] * 0.5);
+      else { const rr = Math.sqrt(r[5]) * t.r; put(s, i, Math.cos(a) * rr, t.y1, Math.sin(a) * rr, scaleC(WHITE, 0.6), 0.5 + r[6] * 0.4); }
     }
   }
   return s;

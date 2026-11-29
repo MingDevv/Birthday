@@ -77,3 +77,10 @@
 
 .panel.tap-next { top: auto; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 14px; opacity: .75; animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
+
+.panel.wish-title { top: 15%; }
+.panel.wish-title { top: 13%; }
+.panel.wish-title .line { font-weight: 700; font-size: 20px; }
+.panel.wish .line { font-size: 18px; line-height: 1.8; }
+
+.panel.cake-note { top: 19%; font-size: 15px; opacity: .85; }

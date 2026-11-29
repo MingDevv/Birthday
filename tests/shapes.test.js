@@ -93,3 +93,19 @@ describe('text points', () => {
     expect(noNaN(Array.from(pts))).toBe(true);
   });
 });
+
+describe('cake stability', () => {
+  it('putting out a candle moves only that candle\'s flame points', () => {
+    const lit = Array(16).fill(true);
+    const a = cake(N, makeRng(5), { candles: 16, lit });
+    const lit2 = lit.slice(); lit2[3] = false;
+    const b = cake(N, makeRng(5), { candles: 16, lit: lit2 });
+    let moved = 0;
+    for (let i = 0; i < N; i++) {
+      const d = Math.hypot(a.positions[i * 3] - b.positions[i * 3], a.positions[i * 3 + 1] - b.positions[i * 3 + 1], a.positions[i * 3 + 2] - b.positions[i * 3 + 2]);
+      if (d > 1e-6) { moved++; expect(b.tags[i]).toBe(2); }
+    }
+    expect(moved).toBeGreaterThan(0);
+    expect(moved).toBeLessThan(N * 0.01);
+  });
+});
