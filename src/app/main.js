@@ -13,11 +13,13 @@ import { rasterizeText, pointsFromAlphaMask } from './stardust/textPoints.js';
 import { createBackdrop } from './scene/backdrop.js';
 import { createUi } from './ui/ui.js';
 import { createSfx } from './audio/sfx.js';
-import { MEMORIES, CAT_LINES } from './content.js';
+import { MEMORIES, CAT_LINES, PIG_CONSTELLATION_ENABLED } from './content.js';
 import { createCatGuide } from './scene/catGuide.js';
 import { CONSTELLATIONS } from './data/constellations.js';
 import { createChapter1 } from './chapters/ch1Gift.js';
 import { createChapter2 } from './chapters/ch2Warp.js';
+import { createChapter3 } from './chapters/ch3Sky.js';
+import { createChapter4 } from './chapters/ch4Memories.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -87,11 +89,12 @@ async function boot() {
 
 /** Chapter list. */
 async function loadChapters() {
-  return [createChapter1(), createChapter2()];
+  return [createChapter1(), createChapter2(), createChapter3(), createChapter4()];
 }
 /** Shared scene objects (stardust, backdrop, ui, cat, sfx). */
 async function setupCtx(ctx) {
   ctx.rng = makeRng(16);
+  ctx.pigEnabled = PIG_CONSTELLATION_ENABLED;
   ctx.stardust = createStardust({ count: ctx.particleCount, rng: ctx.rng, pixelRatio: ctx.renderer.getPixelRatio() });
   ctx.scene.add(ctx.stardust.object);
   ctx.loop.onFrame((dt, t) => ctx.stardust.update(dt, t));

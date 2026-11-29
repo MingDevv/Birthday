@@ -79,11 +79,11 @@ export function createUi(root) {
     },
 
     /** Handwriting reveal; tap anywhere to finish instantly. */
-    write(container, lines, { cps = 18, lineClass = 'line' } = {}) {
+    write(container, lines, { cps = 18, lineClass = 'line', lineClasses = [] } = {}) {
       const glyphs = [];
       container.classList.add('writing');
-      for (const line of lines) {
-        const row = el('div', lineClass);
+      for (const [li, line] of lines.entries()) {
+        const row = el('div', `${lineClass} ${lineClasses[li] || ''}`.trim());
         for (const g of splitGraphemes(line)) {
           const s = el('span', g.trim() ? 'g' : 'g sp', g);
           row.append(s); glyphs.push(s);

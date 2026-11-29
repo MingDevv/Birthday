@@ -62,3 +62,13 @@ describe('tracer', () => {
     expect(tr.pointer(0, 0)).toEqual({ hit: null, done: true });
   });
 });
+
+describe('tracer with live star positions', () => {
+  it('reads stars from a function each time', () => {
+    let offset = 0;
+    const tr = createTracer({ stars: () => [[0 + offset, 0], [1 + offset, 0], [2 + offset, 0], [3 + offset, 0], [4 + offset, 0]] });
+    offset = 0.5;
+    expect(tr.pointer(0, 0).hit).toBe(null);
+    expect(tr.pointer(0.5, 0).hit).toBe(0);
+  });
+});
