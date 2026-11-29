@@ -6,7 +6,8 @@ import { gauss } from '../stardust/rng.js';
 export const SKY_CAM_Z = 10;
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 const DUST = PALETTE.dust.map(hex);
-const WHITE = hex('#fff4fa'); const PINK = hex('#ff9ccf');
+const WHITE = hex('#fff4fa'); const PINK = hex('#ff9ccf'); const WARM = hex('#ffd59a');
+const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /** Where each constellation sits in world space for the current viewport. */
 export function computeLayout(camera) {
@@ -30,7 +31,7 @@ export function skyShape(n, rng, layout, { completed = [], focus = null, showPig
   const s = { positions: new Float32Array(n * 3), colors: new Float32Array(n * 3), sizes: new Float32Array(n), tags: new Uint8Array(n) };
   const put = (i, v, c, size) => { s.positions.set([v.x, v.y, v.z], i * 3); s.colors.set(c, i * 3); s.sizes[i] = size; };
   const items = layout.items.filter((it) => showPig || it.c.id !== 'pig');
-  const done = items.filter((it) => completed.includes(it.c.id));
+  const done = items.filter((it) => completed.includes(it.c.id) && it.c.id === 'pig');
   const focusItem = focus != null ? layout.byId(focus) : null;
 
   const nFocus = focusItem ? Math.floor(n * 0.34) : 0;
@@ -58,12 +59,27 @@ export function skyShape(n, rng, layout, { completed = [], focus = null, showPig
   for (let k = 0; k < nStars; k++, i++) {
     let r = (k / nStars) * totalStars; let it = items[0]; let si = 0;
     for (const cand of items) { if (r < cand.stars.length) { it = cand; si = Math.floor(r); break; } r -= cand.stars.length; }
-    const base = it.stars[si];
     const isPig = it.c.id === 'pig';
+    if (!isPig) {
+      // memory star: one big glowing star with a soft four-point flare; pink once visited
+      const visited = completed.includes(it.c.id);
+      const base = it.center; const L = it.scale; const u = rng();
+      let dx; let dy; let size; let b;
+      if (u < 0.5) { dx = gauss(rng) * 0.035 * L; dy = gauss(rng) * 0.035 * L; size = 1.4 + rng() * 1.6; b = 1; }
+      else if (u < 0.78) {
+        const t = Math.pow(rng(), 1.8) * (rng() < 0.5 ? -1 : 1) * 0.42 * L;
+        if (rng() < 0.5) { dx = t; dy = gauss(rng) * 0.006 * L; } else { dx = gauss(rng) * 0.006 * L; dy = t; }
+        size = 0.9 + rng() * 0.6; b = 1 - Math.abs(t) / (0.5 * L);
+      } else { const a = rng() * Math.PI * 2; const rr = (0.1 + Math.abs(gauss(rng)) * 0.08) * L; dx = Math.cos(a) * rr; dy = Math.sin(a) * rr; size = 0.6 + rng() * 0.5; b = 0.45; }
+      const col = visited ? mix3(PINK, WHITE, 0.25) : mix3(WARM, WHITE, 0.55);
+      put(i, new THREE.Vector3(base.x + dx, base.y + dy, base.z), [col[0] * b, col[1] * b, col[2] * b], size * (visited ? 0.8 : 1));
+      continue;
+    }
+    const base = it.stars[si];
     const spread = rng() < 0.75 ? 0.025 : 0.09;
     const v = new THREE.Vector3(base.x + gauss(rng) * spread * it.scale, base.y + gauss(rng) * spread * it.scale, base.z);
-    const bright = (isPig ? 0.38 : 1) * (spread < 0.05 ? 1 : 0.45);
-    put(i, v, [WHITE[0] * bright, (WHITE[1] - 0.15) * bright, WHITE[2] * bright], (spread < 0.05 ? 1.2 + rng() * 1.2 : 0.6) * (isPig ? 0.8 : 1));
+    const bright = 0.38 * (spread < 0.05 ? 1 : 0.45);
+    put(i, v, [WHITE[0] * bright, (WHITE[1] - 0.15) * bright, WHITE[2] * bright], (spread < 0.05 ? 1.2 + rng() * 1.2 : 0.6) * 0.8);
   }
   for (; i < n; i++) {
     const v = new THREE.Vector3((rng() * 2 - 1) * layout.halfW * 1.35, (rng() * 2 - 1) * layout.halfH * 1.25, -4 + rng() * 5);
