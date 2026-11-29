@@ -4,7 +4,7 @@ import { giftBox, scatter } from '../stardust/shapes.js';
 import { CAT_LINES } from '../content.js';
 import { wait, toScreen, onPointer, tweenValue } from './util.js';
 
-function keypad(ctx) {
+export function keypad(ctx) {
   const { ui, cat } = ctx;
   return new Promise((resolve) => {
     const pc = createPasscode();
@@ -23,6 +23,7 @@ function keypad(ctx) {
       b.addEventListener('pointerdown', (e) => e.stopPropagation());
       b.addEventListener('click', () => {
         ctx.sfx.unlock();
+        ctx.sfx.startMusic();
         if (k === '⌫') { pc.clear(); paint(0); return; }
         ctx.sfx.yearTick(Number(k));
         const r = pc.enter(k);
@@ -30,7 +31,7 @@ function keypad(ctx) {
         if (r.status === 'ok') { ctx.sfx.chime(); ui.remove(panel); resolve(); }
         else if (r.status === 'wrong') {
           panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');
-          setTimeout(() => paint(0), 250);
+          setTimeout(() => paint(pc.length), 250);
           msg.textContent = r.showHint ? CAT_LINES.hint : CAT_LINES.wrong;
           msg.classList.toggle('hint', r.showHint);
         }

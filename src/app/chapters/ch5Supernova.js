@@ -18,7 +18,7 @@ export function createChapter5() {
       if (ctx.baseGain == null) ctx.baseGain = stardust.uniforms.uGain.value;
 
       // name points prepared while the stars gather
-      await document.fonts?.load?.('700 120px Mali');
+      await document.fonts?.load?.('700 120px Mali')?.catch?.(() => {});
       const t = rasterizeText(PLANET.planetName, { font: '700 120px Mali' });
       const ringText = pointsFromAlphaMask(t.alpha, t.w, t.h, Math.floor(n * 0.35), rng);
 

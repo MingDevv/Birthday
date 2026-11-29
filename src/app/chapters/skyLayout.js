@@ -19,7 +19,7 @@ export function computeLayout(camera) {
     const local = (x, y) => new THREE.Vector3(center.x + x * scale, center.y + y * scale, center.z);
     return { c, center, scale, local, stars: c.stars.map(([x, y]) => local(x, y)) };
   });
-  return { halfW, halfH, L, items, byId: (id) => items.find((i) => i.c.id === id) };
+  return { aspect: camera.aspect, halfW, halfH, L, items, byId: (id) => items.find((i) => i.c.id === id) };
 }
 
 /**

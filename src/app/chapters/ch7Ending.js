@@ -1,6 +1,6 @@
 import { scatter } from '../stardust/shapes.js';
 import { ENDING, PLANET, CAT_LINES } from '../content.js';
-import { renderCertificate, saveCertificate } from '../ending/certificate.js';
+import { renderCertificate, certificateFile, saveCertificateFile } from '../ending/certificate.js';
 import { wait, nextTap, tweenValue, onPointer } from './util.js';
 
 /** Five slow shooting stars on a 2D overlay; tap each to reveal a wish. */
@@ -113,7 +113,9 @@ export function createChapter7() {
       sfx.chime();
       progress.setFinished();
       await wait(1200);
-      ui.button({ label: 'เซฟเป็นวอลเปเปอร์', className: 'save-btn', onClick: () => saveCertificate(canvas) });
+      const file = await certificateFile(canvas);
+      ui.button({ label: 'เซฟเป็นวอลเปเปอร์', className: 'save-btn', onClick: () => saveCertificateFile(file) });
+      const tip = ui.panel('save-tip'); tip.textContent = 'หรือกดค้างที่รูปเพื่อบันทึก';
       hint = null;
     },
     dispose() { for (const c of cleanups.splice(0)) c(); }

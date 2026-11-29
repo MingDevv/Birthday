@@ -6,6 +6,7 @@ import { createProgress } from './core/progress.js';
 import { createLoop } from './core/loop.js';
 import { bindResize, CAMERA_FOV, CAMERA_Z } from './core/viewport.js';
 import { applyCssVars } from './theme.js';
+import { syncPixelRatio } from './core/pixelRatio.js';
 import { makeRng } from './stardust/rng.js';
 import { createStardust } from './stardust/stardust.js';
 import * as shapes from './stardust/shapes.js';
@@ -74,7 +75,7 @@ async function boot() {
   };
   const loop = createLoop({ renderer, scene, camera, render: () => (ctx.render ? ctx.render() : renderAll()) });
   ctx.loop = loop;
-  const governor = createFrameGovernor({ renderer, composer: { setPixelRatio() {}, setSize() {} }, initialConfig: quality, onTierChange: (q) => { ctx.tier = q.tier; } });
+  const governor = createFrameGovernor({ renderer, composer: { setPixelRatio() {}, setSize() {} }, initialConfig: quality, onTierChange: (q) => { ctx.tier = q.tier; syncPixelRatio(ctx); } });
   loop.onFrame((dt) => governor.update(dt));
   if (flags.qa || flags.fps) {
     const times = [];
@@ -90,7 +91,7 @@ async function boot() {
   await setupCtx(ctx);
   if (flags.demo) return;
   if (shouldShowReplay(ctx.progress, flags)) {
-    const menu = createReplayMenu({ root: document.body, onPick: (n) => { menu.hide(); director.start(n); } });
+    const menu = createReplayMenu({ root: document.body, onPick: (n) => { ctx.sfx.unlock(); ctx.sfx.startMusic(); menu.hide(); director.start(n); } });
     menu.show();
   } else director.start(flags.ch || 1);
 }
@@ -114,6 +115,12 @@ async function setupCtx(ctx) {
   ctx.ui = createUi(ctx.uiRoot);
   ctx.sfx = createSfx();
   ctx.ui.muteButton(ctx.sfx);
+  // music: (re)start on taps — covers replays from the menu and iOS "interrupted" audio after a lock
+  let audioArmed = true;
+  const wake = () => { if (audioArmed) ctx.sfx.resume(); };
+  document.addEventListener('click', wake, true);
+  document.addEventListener('touchend', wake, true);
+  document.addEventListener('visibilitychange', () => { audioArmed = true; });
   ctx.scene.add(ctx.camera);
   ctx.cat = createCatGuide({ tier: ctx.tier, ui: ctx.ui, sfx: ctx.sfx, camera: ctx.camera });
   ctx.loop.onFrame((dt, t) => ctx.cat.update(dt, t));
@@ -130,6 +137,10 @@ async function setupCtx(ctx) {
     });
     ctx.stardust.set(shapes.drawing(lines, ctx.stardust.count, ctx.rng, { jitter: 0.004 }));
     ctx.stardust.object.scale.setScalar(ctx.fitScale * 1.6);
+  }
+  if (ctx.flags.demo === 'cert') {
+    const sheet = ctx.ui.panel('cert on');
+    const img = document.createElement('img'); img.alt = 'cert'; img.src = 'og-birthday.png'; sheet.append(img);
   }
   if (ctx.flags.demo === 'cat') {
     ctx.backdrop.setMood('sky', { duration: 0.01 });

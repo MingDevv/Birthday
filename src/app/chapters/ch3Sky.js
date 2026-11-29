@@ -8,8 +8,9 @@ import { wait, tweenValue } from './util.js';
 export function ensureTilt(ctx) {
   if (ctx.tilt) return ctx.tilt;
   ctx.tilt = createTilt({ element: ctx.renderer.domElement, onChange: (x, y) => ctx.backdrop.setParallax(x, y) });
-  const once = () => { ctx.renderer.domElement.removeEventListener('pointerdown', once); ctx.tilt.requestPermission(); };
-  ctx.renderer.domElement.addEventListener('pointerdown', once);
+  // iOS only honours requestPermission inside a click/touchend gesture, not pointerdown
+  const once = () => { ctx.renderer.domElement.removeEventListener('click', once); ctx.tilt.requestPermission(); };
+  ctx.renderer.domElement.addEventListener('click', once);
   return ctx.tilt;
 }
 

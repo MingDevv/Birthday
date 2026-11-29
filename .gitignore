@@ -24,3 +24,5 @@ qa/cinematic-*/
 scratch/
 
 .superpowers/
+qa/v2/*.png
+!qa/v2/certificate.png

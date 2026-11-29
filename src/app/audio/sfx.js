@@ -22,6 +22,12 @@ export function createSfx(sm = new SoundManager()) {
     toggleMute() { sm.toggleMute(); },
     unlock() { ctx(); },
     startMusic() { if (!sm.isPlaying()) sm.startBGM(); },
+    /** After a phone lock / tab switch: wake the context (any non-running state) and bring the music back. */
+    resume() {
+      const c = sm.ctx;
+      if (c && c.state !== 'running') { try { c.resume(); } catch { /* ignore */ } }
+      if (!sm.isMuted && !sm.isPlaying()) sm.startBGM();
+    },
     duck(on) {
       const g = sm.bgmGain; if (!g || !sm.ctx) return;
       const now = sm.ctx.currentTime;

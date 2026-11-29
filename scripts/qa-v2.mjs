@@ -108,6 +108,24 @@ const SCENES = {
       await run('?ch=7&skipgate=1&qa=1', 4500, 'ch7-letter');
     }
   },
+  async certPress(browser) {
+    const { p } = await page(browser, 'phone', '?demo=cert&qa=1');
+    await p.waitForSelector('.panel.cert img');
+    const pe = await p.evaluate(() => getComputedStyle(document.querySelector('.panel.cert img')).pointerEvents);
+    check('certificate image accepts long-press (pointer-events auto)', pe === 'auto', pe);
+    await p.close();
+  },
+  async rotate(browser) {
+    const p = await browser.newPage({ viewport: { width: 844, height: 390 } });
+    await p.goto(base + '?ch=4&skipgate=1&qa=1');
+    await delay(3000);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await delay(1200);
+    const pts = await p.evaluate(() => [1, 2, 3, 4, 5].map((id) => window.__qa.ctx.qa.clusterScreenPos(id)));
+    const inside = pts.every(([x, y]) => x > 0 && x < 390 && y > 0 && y < 844);
+    check('rotate landscape→portrait in ch4: all 5 constellations on screen', inside, JSON.stringify(pts.map(([x, y]) => [Math.round(x), Math.round(y)])));
+    await p.close();
+  },
   async fps(browser) {
     for (const tier of ['high', 'low']) {
       const { p } = await page(browser, 'desktop', `?ch=2&skipgate=1&qa=1&tier=${tier}`);

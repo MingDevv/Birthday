@@ -12,8 +12,8 @@ function bvColor(bv) {
 
 /** 1170×2532 wallpaper: the real sky over Chiang Rai at 20:00 on 13 Jan 2011 with ดาวลูกหมู-001 at the zenith. */
 export async function renderCertificate({ sky, name, recipient, signature, dateText = '13 มกราคม 2554 · 20:00 · เชียงราย' }) {
-  await document.fonts?.load?.('700 80px Mali');
-  await document.fonts?.load?.('500 40px Mali');
+  await document.fonts?.load?.('700 80px Mali')?.catch?.(() => {});
+  await document.fonts?.load?.('500 40px Mali')?.catch?.(() => {});
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
@@ -112,15 +112,25 @@ export async function renderCertificate({ sky, name, recipient, signature, dateT
   return cv;
 }
 
-/** Share to Photos when possible, else download. */
-export async function saveCertificate(canvas, filename = 'ดาวลูกหมู-001.png') {
-  const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
-  const file = typeof File !== 'undefined' ? new File([blob], filename, { type: 'image/png' }) : null;
-  if (file && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: filename }); return 'shared'; } catch { /* fall through */ }
+/** Build the PNG file once, ahead of the tap. */
+export function certificateFile(canvas, filename = 'ดาวลูกหมู-001.png') {
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(new File([blob], filename, { type: 'image/png' })), 'image/png'));
+}
+
+/**
+ * Call straight from the click handler: share() runs synchronously so iOS keeps the user gesture.
+ * Cancelling the sheet is respected (no surprise download). Without share support, download instead.
+ */
+export function saveCertificateFile(file) {
+  if (navigator.canShare?.({ files: [file] })) {
+    return navigator.share({ files: [file], title: file.name }).then(() => 'shared', (err) => (err?.name === 'AbortError' ? 'cancelled' : download(file)));
   }
+  return Promise.resolve(download(file));
+}
+
+function download(file) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = filename;
+  a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   return 'downloaded';

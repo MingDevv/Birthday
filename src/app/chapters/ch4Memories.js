@@ -53,10 +53,21 @@ export function createChapter4() {
       stardust.uniforms.uGain.value = ctx.baseGain * 1.15;
       camera.position.set(0, 0, SKY_CAM_Z); camera.lookAt(0, 0, 0); camera.fov = 50; camera.updateProjectionMatrix();
       stardust.object.position.set(0, 0, 0); stardust.object.rotation.set(0, 0, 0); stardust.object.scale.setScalar(1);
-      let layout = ctx.skyLayout || computeLayout(camera);
+      let layout = computeLayout(camera);
       const completed = [];
       const showPig = ctx.pigEnabled;
-      if (!ctx.skyLayout) await stardust.morphTo(skyShape(stardust.count, rng, layout, { showPig }), { duration: 1.5 });
+      if (!ctx.skyLayout || Math.abs(ctx.skyLayout.aspect - camera.aspect) > 0.01) await stardust.morphTo(skyShape(stardust.count, rng, layout, { showPig }), { duration: 1.5 });
+      // rotation / resize while choosing: re-lay the sky so every constellation stays reachable
+      let picking = false;
+      const onResize = () => requestAnimationFrame(() => {
+        if (!picking || Math.abs(layout.aspect - camera.aspect) < 0.01) return;
+        layout = computeLayout(camera);
+        ctx.skyLayout = layout;
+        stardust.morphTo(skyShape(stardust.count, rng, layout, { completed, showPig }), { duration: 0.8, stagger: 0.3, swirl: 0.3 });
+        cat.home();
+      });
+      addEventListener('resize', onResize);
+      cleanups.push(() => removeEventListener('resize', onResize));
       const overlay = createTraceOverlay(ui.layer);
       cleanups.push(() => overlay.dispose());
       const parallax = loop.onFrame(() => { const p = backdrop.parallax; stardust.object.position.set(p.x * 0.12, -p.y * 0.12, 0); });
@@ -77,6 +88,8 @@ export function createChapter4() {
 
       while (remaining() > 0) {
         // 1. pick a constellation
+        picking = true;
+        onResize();
         const item = await new Promise((resolve) => {
           const off = onPointer(renderer.domElement, {
             down: (e) => {
@@ -93,6 +106,7 @@ export function createChapter4() {
           });
           cleanups.push(off);
         });
+        picking = false;
         ui.hush();
         sfx.whoosh();
         const isPig = item.c.id === 'pig';

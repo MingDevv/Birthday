@@ -80,7 +80,6 @@
 .panel.tap-next { top: auto; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 14px; opacity: .75; animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
 
-.panel.wish-title { top: 15%; }
 .panel.wish-title { top: 13%; }
 .panel.wish-title .line { font-weight: 700; font-size: 20px; }
 .panel.wish .line { font-size: 18px; line-height: 1.8; }
@@ -110,3 +109,6 @@
   background: rgba(255, 184, 220, .1); color: inherit; font: 500 16px 'Mali', sans-serif; text-align: left; }
 .replay-menu button i { font-style: normal; color: #ffb8dc; text-shadow: 0 0 10px #ff9ccf; }
 .replay-menu .rm-restart { margin-top: 8px; justify-content: center; background: rgba(255, 184, 220, .25); }
+
+.panel.cert img { pointer-events: auto; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+.panel.save-tip { top: auto; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 13px; opacity: .7; }

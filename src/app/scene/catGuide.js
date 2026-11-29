@@ -152,6 +152,6 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
         ui.anchorBubble(Math.max(120, Math.min(innerWidth - 120, sx + 40)), Math.max(16, sy - 72));
       }
     },
-    onResize() { if (!move && root.visible) { computeHome(); } }
+    onResize() { if (!move && root.visible) { computeHome(); pos.copy(homeSpot); } }
   };
 }

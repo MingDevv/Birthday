@@ -8,8 +8,10 @@ export function createDirector({ chapters, ctx }) {
       current = chapter.id;
       try {
         await chapter.run(ctx);
+      } catch (err) {
+        console.error(`chapter ${chapter.id} failed; continuing`, err);
       } finally {
-        chapter.dispose?.();
+        try { chapter.dispose?.(); } catch (err) { console.error(err); }
       }
       if (running?.single) break;
     }
