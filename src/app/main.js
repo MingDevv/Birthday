@@ -6,6 +6,10 @@ import { createProgress } from './core/progress.js';
 import { createLoop } from './core/loop.js';
 import { bindResize, CAMERA_FOV, CAMERA_Z } from './core/viewport.js';
 import { applyCssVars } from './theme.js';
+import { makeRng } from './stardust/rng.js';
+import { createStardust } from './stardust/stardust.js';
+import * as shapes from './stardust/shapes.js';
+import { rasterizeText, pointsFromAlphaMask } from './stardust/textPoints.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -64,7 +68,33 @@ async function boot() {
 
 /** Chapter list — filled in by later tasks. */
 async function loadChapters() { return []; }
-/** Shared scene objects (stardust, backdrop, ui, cat, sfx) — filled in by later tasks. */
-async function setupCtx() {}
+/** Shared scene objects (stardust, backdrop, ui, cat, sfx). */
+async function setupCtx(ctx) {
+  ctx.rng = makeRng(16);
+  ctx.stardust = createStardust({ count: ctx.particleCount, rng: ctx.rng, pixelRatio: ctx.renderer.getPixelRatio() });
+  ctx.scene.add(ctx.stardust.object);
+  ctx.loop.onFrame((dt, t) => ctx.stardust.update(dt, t));
+  if (ctx.flags.demo === '1') runShapeDemo(ctx);
+}
+
+async function runShapeDemo(ctx) {
+  const n = ctx.stardust.count; const r = ctx.rng;
+  await document.fonts.load('700 120px Mali');
+  const t = rasterizeText('ดาวลูกหมู-001');
+  const text = pointsFromAlphaMask(t.alpha, t.w, t.h, Math.floor(n * 0.35), r);
+  const list = [
+    () => shapes.giftBox(n, r, { lid: 0 }), () => shapes.giftBox(n, r, { lid: 1 }), () => shapes.gateRing(n, r),
+    () => shapes.galaxy(n, r), () => shapes.cake(n, r, {}), () => shapes.starWithRing(n, r, text),
+    () => shapes.drawing([[[-0.6, 0.3], [-0.6, 0.1]], [[0.6, 0.3], [0.6, 0.1]], Array.from({ length: 20 }, (_, i) => [Math.cos(Math.PI + i / 19 * Math.PI) * 0.8, Math.sin(Math.PI + i / 19 * Math.PI) * 0.6 - 0.1])], n, r)
+  ];
+  ctx.stardust.set(shapes.scatter(n, r, 3));
+  const startAt = Number(new URLSearchParams(location.search).get('shape') || -1);
+  if (startAt >= 0) { ctx.stardust.set(list[startAt]()); ctx.stardust.object.scale.setScalar(startAt === 3 ? 0.55 : ctx.fitScale); ctx.stardust.object.rotation.set(startAt === 3 ? 0.9 : startAt < 2 ? 0.35 : 0, startAt < 2 ? 0.6 : 0, 0); return; }
+  for (let i = 0; ; i = (i + 1) % list.length) {
+    ctx.stardust.object.scale.setScalar(i === 3 ? 0.25 : ctx.fitScale);
+    await ctx.stardust.morphTo(list[i](), { duration: 2 });
+    await new Promise((res) => setTimeout(res, 1200));
+  }
+}
 
 boot();

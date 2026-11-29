@@ -1,0 +1,151 @@
+import * as THREE from 'three';
+import { MORPH_GLSL, blendInto, pointMorph } from './morph.js';
+
+const vertexShader = /* glsl */`
+uniform float uMorph, uStagger, uSwirl, uTime, uPixel, uRibbon, uWind, uTwinkle, uSizeMul;
+attribute vec3 aFrom, aTo, aColFrom, aColTo;
+attribute float aSizeFrom, aSizeTo, aSeed, aTag;
+varying vec3 vCol;
+varying float vAlpha;
+${MORPH_GLSL}
+void main() {
+  float m = pointMorph(uMorph, aSeed, uStagger);
+  vec3 p = blendPos(aFrom, aTo, m, uSwirl);
+  vAlpha = 1.0;
+  if (aTag > 0.5 && aTag < 1.5) {           // ribbon unravels and drifts away
+    float r = uRibbon;
+    p += normalize(p + vec3(0.0001)) * r * (0.5 + aSeed * 1.6);
+    p.y += r * r * aSeed * 1.2;
+    p.x += sin(uTime * 2.0 + aSeed * 20.0) * 0.08 * r;
+    vAlpha = 1.0 - smoothstep(0.55, 1.0, r);
+  } else if (aTag > 1.5) {                   // candle flames lean in the wind and flicker
+    float h = max(p.y - 0.3, 0.0);
+    p.x += uWind * h * 2.2 + sin(uTime * 11.0 + aSeed * 31.0) * 0.012 * h * 6.0;
+    p.y -= uWind * h * 0.35;
+  }
+  vCol = mix(aColFrom, aColTo, m);
+  float tw = mix(1.0, 0.7 + 0.3 * sin(uTime * (1.3 + aSeed * 3.0) + aSeed * 50.0), uTwinkle);
+  vAlpha *= tw;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float size = mix(aSizeFrom, aSizeTo, m) * uSizeMul;
+  gl_PointSize = clamp(size * uPixel * (10.0 / max(-mv.z, 0.05)), 0.0, 48.0);
+}
+`;
+
+const fragmentShader = /* glsl */`
+uniform float uOpacity, uGain;
+varying vec3 vCol;
+varying float vAlpha;
+void main() {
+  vec2 q = gl_PointCoord - 0.5;
+  float d2 = dot(q, q) * 4.0;
+  if (d2 > 1.0) discard;
+  float core = exp(-d2 * 7.0);
+  float halo = (1.0 - d2) * 0.22;
+  float a = (core + halo) * vAlpha * uOpacity * uGain;
+  gl_FragColor = vec4(vCol * a, a);
+}
+`;
+
+/** One particle system for the whole story. */
+export function createStardust({ count, rng, pixelRatio = 1 }) {
+  const geo = new THREE.BufferGeometry();
+  const mk = (size) => new Float32Array(count * size);
+  const attrs = {
+    aFrom: new THREE.BufferAttribute(mk(3), 3), aTo: new THREE.BufferAttribute(mk(3), 3),
+    aColFrom: new THREE.BufferAttribute(mk(3), 3), aColTo: new THREE.BufferAttribute(mk(3), 3),
+    aSizeFrom: new THREE.BufferAttribute(mk(1), 1), aSizeTo: new THREE.BufferAttribute(mk(1), 1),
+    aSeed: new THREE.BufferAttribute(mk(1), 1), aTag: new THREE.BufferAttribute(mk(1), 1)
+  };
+  for (let i = 0; i < count; i++) attrs.aSeed.array[i] = rng();
+  for (const [k, a] of Object.entries(attrs)) { a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(k, a); }
+  geo.setAttribute('position', attrs.aTo); // for bounds only
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
+
+  const uniforms = {
+    uMorph: { value: 1 }, uStagger: { value: 0.4 }, uSwirl: { value: 0.6 }, uTime: { value: 0 },
+    uPixel: { value: 3.2 * pixelRatio }, uRibbon: { value: 0 }, uWind: { value: 0 }, uTwinkle: { value: 1 },
+    uSizeMul: { value: 1 }, uOpacity: { value: 1 },
+    uGain: { value: 0.5 * Math.sqrt(25000 / count) }
+  };
+  const material = new THREE.ShaderMaterial({
+    vertexShader, fragmentShader, uniforms,
+    transparent: true, depthWrite: false, depthTest: true,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor
+  });
+  const object = new THREE.Points(geo, material);
+  object.frustumCulled = false;
+  object.renderOrder = 2;
+
+  let tween = null;
+  const scratch = mk(3);
+
+  function write(dstPos, dstCol, dstSize, shape) {
+    dstPos.array.set(shape.positions);
+    dstCol.array.set(shape.colors);
+    dstSize.array.set(shape.sizes);
+    dstPos.needsUpdate = dstCol.needsUpdate = dstSize.needsUpdate = true;
+  }
+  function writeTags(shape) {
+    const t = attrs.aTag.array;
+    for (let i = 0; i < count; i++) t[i] = shape.tags ? shape.tags[i] : 0;
+    attrs.aTag.needsUpdate = true;
+  }
+  /** Freeze the current visual state into the "from" buffers. */
+  function bake() {
+    const m = uniforms.uMorph.value;
+    if (m >= 1) {
+      attrs.aFrom.array.set(attrs.aTo.array);
+      attrs.aColFrom.array.set(attrs.aColTo.array);
+      attrs.aSizeFrom.array.set(attrs.aSizeTo.array);
+    } else {
+      blendInto(scratch, attrs.aFrom.array, attrs.aTo.array, attrs.aSeed.array, m, { stagger: uniforms.uStagger.value, swirl: uniforms.uSwirl.value });
+      attrs.aFrom.array.set(scratch);
+      const s = uniforms.uStagger.value;
+      for (let i = 0; i < count; i++) {
+        const k = pointMorph(m, attrs.aSeed.array[i], s);
+        for (let c = 0; c < 3; c++) {
+          const j = i * 3 + c;
+          attrs.aColFrom.array[j] += (attrs.aColTo.array[j] - attrs.aColFrom.array[j]) * k;
+        }
+        attrs.aSizeFrom.array[i] += (attrs.aSizeTo.array[i] - attrs.aSizeFrom.array[i]) * k;
+      }
+    }
+    attrs.aFrom.needsUpdate = attrs.aColFrom.needsUpdate = attrs.aSizeFrom.needsUpdate = true;
+  }
+
+  return {
+    object, count, uniforms,
+    /** Jump to a shape instantly. */
+    set(shape) {
+      if (tween) { tween.resolve(); tween = null; }
+      write(attrs.aTo, attrs.aColTo, attrs.aSizeTo, shape);
+      write(attrs.aFrom, attrs.aColFrom, attrs.aSizeFrom, shape);
+      writeTags(shape);
+      uniforms.uMorph.value = 1;
+    },
+    /** Flow every point to a new shape. */
+    morphTo(shape, { duration = 1.6, stagger = 0.4, swirl = 0.6 } = {}) {
+      bake();
+      if (tween) tween.resolve();
+      write(attrs.aTo, attrs.aColTo, attrs.aSizeTo, shape);
+      writeTags(shape);
+      uniforms.uMorph.value = 0;
+      uniforms.uStagger.value = stagger;
+      uniforms.uSwirl.value = swirl;
+      return new Promise((resolve) => { tween = { t: 0, duration: Math.max(0.01, duration), resolve }; });
+    },
+    get morphing() { return !!tween; },
+    setPixelRatio(pr) { uniforms.uPixel.value = 3.2 * pr; },
+    update(dt, t) {
+      uniforms.uTime.value = t;
+      if (tween) {
+        tween.t += dt;
+        uniforms.uMorph.value = Math.min(1, tween.t / tween.duration);
+        if (uniforms.uMorph.value >= 1) { const r = tween.resolve; tween = null; r(); }
+      }
+    },
+    dispose() { geo.dispose(); material.dispose(); }
+  };
+}
