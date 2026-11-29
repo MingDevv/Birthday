@@ -120,6 +120,15 @@ export function createUi(root) {
     remove(node) { if (!node) return; node.classList.add('out'); setTimeout(() => node.remove(), 450); owned.delete(node); },
     clear() { for (const n of owned) { n.classList.add('out'); setTimeout(() => n.remove(), 450); } owned.clear(); this.hush(); },
 
+    /** Soft pink flash (never white), skipped for reduced motion. */
+    flash({ alpha = 0.3, ms = 700, reduced = false } = {}) {
+      if (reduced) return;
+      const f = el('div', 'flash'); layer.append(f);
+      f.animate([{ opacity: 0 }, { opacity: Math.min(0.35, alpha), offset: 0.25 }, { opacity: 0 }], { duration: ms, easing: 'ease-out' }).onfinish = () => f.remove();
+    },
+    /** Pulsing hint ring at a screen point. */
+    hint(x, y) { const h = track(el('div', 'tap-hint')); h.style.left = `${x}px`; h.style.top = `${y}px`; return h; },
+
     /** The only permanent control. */
     muteButton(sfx) {
       const b = el('button', 'mute-btn');

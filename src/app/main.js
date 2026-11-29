@@ -15,6 +15,7 @@ import { createUi } from './ui/ui.js';
 import { createSfx } from './audio/sfx.js';
 import { MEMORIES, CAT_LINES } from './content.js';
 import { createCatGuide } from './scene/catGuide.js';
+import { createChapter1 } from './chapters/ch1Gift.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -68,11 +69,13 @@ async function boot() {
   ctx.director = director;
   window.__director = flags.qa ? director : undefined;
   await setupCtx(ctx);
-  director.start(flags.ch || 1);
+  if (!flags.demo) director.start(flags.ch || 1);
 }
 
-/** Chapter list — filled in by later tasks. */
-async function loadChapters() { return []; }
+/** Chapter list. */
+async function loadChapters() {
+  return [createChapter1()];
+}
 /** Shared scene objects (stardust, backdrop, ui, cat, sfx). */
 async function setupCtx(ctx) {
   ctx.rng = makeRng(16);

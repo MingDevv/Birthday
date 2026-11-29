@@ -45,3 +45,23 @@
   color: #ffe3f0; font-size: 18px; line-height: 1; opacity: .75;
 }
 .mute-btn.off { opacity: .45; }
+
+.flash { position: absolute; inset: 0; background: #ffbee1; opacity: 0; pointer-events: none !important; }
+.tap-hint { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 2px solid rgba(255, 184, 220, .9);
+  pointer-events: none !important; animation: hintPulse 1.6s ease-out infinite; transform: none; }
+@keyframes hintPulse { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+.tap-hint.out { transform: none !important; }
+
+.keypad { top: 40%; pointer-events: auto; }
+.keypad .kp-title { font-weight: 700; font-size: 22px; margin-bottom: 14px; text-shadow: 0 0 18px var(--glow); }
+.keypad .kp-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 26px; }
+.keypad .kp-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(255, 236, 246, .6); transition: background .2s, box-shadow .2s; }
+.keypad .kp-dots i.on { background: #ffe3f0; box-shadow: 0 0 12px #ff9ccf, 0 0 24px #ff9ccf; border-color: transparent; }
+.keypad .kp-grid { display: grid; grid-template-columns: repeat(3, 66px); gap: 10px 24px; justify-content: center; }
+.keypad button { width: 66px; height: 66px; border-radius: 50%; border: 0; color: #fff4fa; font: 500 26px 'Mali', sans-serif;
+  background: radial-gradient(circle, rgba(255, 236, 246, .22) 0%, rgba(201, 182, 255, .08) 55%, transparent 72%);
+  text-shadow: 0 0 12px var(--glow); touch-action: manipulation; }
+.keypad button:active { background: radial-gradient(circle, rgba(255, 184, 220, .6) 0%, rgba(255, 156, 207, .15) 60%, transparent 75%); }
+.keypad button.blank { visibility: hidden; }
+.keypad.shake { animation: kpShake .4s; }
+@keyframes kpShake { 0%,100% { transform: translate(-50%, -50%); } 25% { transform: translate(calc(-50% - 10px), -50%); } 75% { transform: translate(calc(-50% + 10px), -50%); } }
