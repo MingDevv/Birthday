@@ -13,6 +13,6 @@ export const OPTIONAL_FEATURE_CONTENT = {
     'ดาวดวงสุดท้าย ขอแค่ให้รักข้าวหอมที่สุด 💗'
   ],
   birthdayDate: '', // วันเวลา ISO 8601; เว้นว่างเพื่อปิด countdown
-  // Supplied directly by the owner; keep this exact wording unchanged.
-  secretMessage: 'มีความสุขมากๆนะไอ่อ้วนน💗'
+  // Chosen by Ming on 2026-11-29 (option ข); keep this exact wording.
+  secretMessage: 'จักรวาลนี้มีคนดูได้คนเดียว คือเธอ'
 };
