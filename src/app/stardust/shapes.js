@@ -189,13 +189,13 @@ export function drawing(polylines, n, rng, { jitter = 0.01 } = {}) {
 }
 
 /** New star: glowing core + tilted ring; optional ring text (xy pairs, long side in [-1,1]) stands on the ring front. */
-export function starWithRing(n, rng, ringText = null) {
+export function starWithRing(n, rng, ringText = null, { coreShare = 0.4 } = {}) {
   const s = alloc(n);
   const tilt = 0.32; const ct = Math.cos(tilt); const st = Math.sin(tilt);
   const textCount = ringText ? ringText.length / 2 : 0;
   for (let i = 0; i < n; i++) {
-    const u = rng();
-    if (u < 0.4) {
+    let u = rng();
+    if (u < coreShare) {
       const r = Math.min(0.42, Math.abs(gauss(rng)) * 0.16);
       const th = rng() * Math.PI * 2; const ph = Math.acos(2 * rng() - 1);
       put(s, i, r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th),
@@ -203,6 +203,7 @@ export function starWithRing(n, rng, ringText = null) {
       continue;
     }
     let x; let y; let z; let col; let size;
+    u = 0.4 + ((u - coreShare) / (1 - coreShare)) * 0.6;
     if (textCount && u < 0.75) {
       const k = ((rng() * textCount) | 0) * 2;
       const tx = ringText[k]; const ty = ringText[k + 1];

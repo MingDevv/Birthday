@@ -124,7 +124,7 @@
 .replay-menu .rm-restart { margin-top: 8px; justify-content: center; background: rgba(255, 184, 220, .25); }
 
 .panel.cert img { pointer-events: auto; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
-.panel.save-tip { top: auto; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 13px; opacity: .7; }
+.panel.save-tip { top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 13px; opacity: .7; }
 
 /* memory planets */
 .planet-label { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none;
@@ -149,3 +149,11 @@
 .panel.finale-msg { width: min(94vw, 520px); }
 .panel.finale-msg .line.title { font-size: 21px; white-space: nowrap; }
 .panel.finale-msg .line.sub { font-size: 15px; margin-top: 4px; }
+.panel.star-tag { top: calc(15% + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 4px;
+  text-shadow: 0 1px 2px rgba(18, 10, 46, .95), 0 0 6px rgba(18, 10, 46, .85), 0 0 18px rgba(255, 140, 200, .6); }
+.panel.star-tag b { font-size: 24px; font-weight: 700; color: #ffe3f0; }
+.panel.star-tag span { font-size: 15px; opacity: .9; }
+.soft-btn.reply-btn { bottom: calc(22px + env(safe-area-inset-bottom)); padding: 13px 26px; white-space: nowrap; font-size: 17px; font-weight: 600;
+  background: linear-gradient(135deg, rgba(255, 140, 200, .55), rgba(170, 130, 255, .5)); border-color: rgba(255, 236, 246, .7);
+  box-shadow: 0 6px 24px rgba(255, 120, 190, .45); animation: replyGlow 2.2s ease-in-out infinite; }
+@keyframes replyGlow { 0%, 100% { box-shadow: 0 6px 20px rgba(255, 120, 190, .35); } 50% { box-shadow: 0 6px 34px rgba(255, 120, 190, .85), 0 0 0 4px rgba(255, 200, 230, .18); } }

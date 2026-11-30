@@ -3,7 +3,7 @@ import { TEXTS } from '../config/texts.js';
 /** Every word on the site comes from src/config/texts.js (Ming edits that file). */
 export const MEMORIES = TEXTS.memories.map((m, i) => ({ id: i + 1, title: m.title, thaiSubtitle: m.subtitle, quote: m.quote }));
 export const PLANET = {
-  planetName: TEXTS.starName, recipientName: TEXTS.recipientName, age: 16,
+  planetName: TEXTS.starName, starCaption: TEXTS.starCaption, recipientName: TEXTS.recipientName, age: 16,
   wishTitle: TEXTS.wishTitle, wishBody: TEXTS.wishBody, signature: TEXTS.signature
 };
 export const ENDING = { finalMessage: TEXTS.letter, shootingStarMessages: TEXTS.shootingStarWishes, secretMessage: TEXTS.secretMessage };

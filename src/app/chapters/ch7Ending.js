@@ -106,6 +106,8 @@ export function createChapter7() {
       progress.setFinished();
       ui.button({ label: UI_TEXT.home, className: 'home-btn', onClick: () => { progress.reset(); location.replace(location.pathname); } });
       const tip = ui.panel('save-tip'); tip.textContent = CAT_LINES.fireworks;
+      // reply straight to Ming while it's still fresh
+      ui.button({ label: UI_TEXT.reply, className: 'reply-btn', onClick: () => window.open(UI_TEXT.replyUrl, '_blank', 'noopener') });
       hint = null;
     },
     dispose() { for (const c of cleanups.splice(0)) c(); }
