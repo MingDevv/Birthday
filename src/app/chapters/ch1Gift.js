@@ -9,23 +9,29 @@ export function keypad(ctx) {
   return new Promise((resolve) => {
     const pc = createPasscode();
     const panel = ui.panel('keypad');
-    panel.innerHTML = '<div class="kp-title">รหัสลับของขวัญ</div><p class="kp-sub">ใส่ <strong>วันเกิดของคนที่ส่งลิงก์นี้มาให้คุณ</strong><br><span>(ตัวเลขวัน/เดือน/ปี เช่น 010142)</span></p><div class="kp-dots"></div><div class="kp-msg"></div><div class="kp-grid"></div>';
+    panel.innerHTML = '<div class="kp-title">รหัสลับของขวัญ</div><p class="kp-sub">ใส่ <strong>วันเกิดของคนที่ส่งลิงก์นี้มาให้คุณ</strong><br><span>(ตัวเลขวัน/เดือน/ปี เช่น 010142 หรือ 1142 แล้วกด ✓)</span></p><div class="kp-dots"></div><div class="kp-msg"></div><div class="kp-grid"></div>';
     const msg = panel.querySelector('.kp-msg');
     const dots = panel.querySelector('.kp-dots');
-    for (let i = 0; i < 6; i++) dots.append(document.createElement('i'));
-    const paint = (n) => [...dots.children].forEach((d, i) => d.classList.toggle('on', i < n));
+    // as many dots as typed (at least 6), so 4- to 8-digit dates all fit
+    const paint = (n) => {
+      const want = Math.max(6, n);
+      while (dots.children.length < want) dots.append(document.createElement('i'));
+      while (dots.children.length > want) dots.lastChild.remove();
+      [...dots.children].forEach((d, i) => d.classList.toggle('on', i < n));
+    };
+    paint(0);
     const grid = panel.querySelector('.kp-grid');
-    for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫']) {
+    for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '✓', '0', '⌫']) {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = k;
-      if (!k) b.className = 'blank';
+      if (k === '✓') { b.className = 'ok'; b.setAttribute('aria-label', 'ตกลง'); }
       b.addEventListener('pointerdown', (e) => e.stopPropagation());
       b.addEventListener('click', () => {
         ctx.sfx.unlock();
         ctx.sfx.startMusic();
         if (k === '⌫') { pc.clear(); paint(0); return; }
-        ctx.sfx.yearTick(Number(k));
-        const r = pc.enter(k);
+        if (k !== '✓') ctx.sfx.yearTick(Number(k));
+        const r = k === '✓' ? pc.submit() : pc.enter(k);
         paint(r.length);
         if (r.status === 'ok') { ctx.sfx.chime(); ui.remove(panel); resolve(); }
         else if (r.status === 'wrong') {

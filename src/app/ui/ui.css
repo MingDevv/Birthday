@@ -76,6 +76,7 @@
   text-shadow: 0 0 12px var(--glow); touch-action: manipulation; }
 .keypad button:active { background: radial-gradient(circle, rgba(255, 184, 220, .6) 0%, rgba(255, 156, 207, .15) 60%, transparent 75%); }
 .keypad button.blank { visibility: hidden; }
+.keypad button.ok { color: #ffb8dc; font-size: 28px; }
 .keypad.shake { animation: kpShake .4s; }
 @keyframes kpShake { 0%,100% { transform: translate(-50%, -50%); } 25% { transform: translate(calc(-50% - 10px), -50%); } 75% { transform: translate(calc(-50% + 10px), -50%); } }
 

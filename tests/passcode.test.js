@@ -18,6 +18,20 @@ describe('passcode', () => {
     type(pc, '111111');
     expect(type(pc, '040953').status).toBe('ok');
   });
+  it('accepts every date format the old site took (e.g. 4953, 492553, 04092010)', () => {
+    for (const c of ['040953', '40953', '4953', '04092553', '4092553', '492553', '040910', '40910', '4910', '04092010', '4092010', '492010']) {
+      expect(type(createPasscode(), c).status).toBe('ok');
+    }
+  });
+  it('a short wrong code fails on ✓', () => {
+    const pc = createPasscode();
+    expect(type(pc, '1142').status).toBe('typing');
+    expect(pc.submit().status).toBe('wrong');
+    expect(type(pc, '4953').status).toBe('ok');
+  });
+  it('8 digits that are not a code fail', () => {
+    expect(type(createPasscode(), '04092554').status).toBe('wrong');
+  });
   it('5 digits keeps typing', () => {
     const r = type(createPasscode(), '04095');
     expect(r.status).toBe('typing');
