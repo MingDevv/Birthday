@@ -102,6 +102,7 @@
 .panel.cert.on { transform: translate(-50%, -50%); opacity: 1; }
 .panel.cert img { height: min(68vh, 640px); width: auto; max-width: 86vw; border-radius: 18px; box-shadow: 0 18px 60px rgba(18, 10, 46, .55), 0 0 40px rgba(255, 156, 207, .35); }
 .soft-btn.save-btn { bottom: calc(22px + env(safe-area-inset-bottom)); }
+.soft-btn.home-btn { top: calc(14px + env(safe-area-inset-top)); bottom: auto; padding: 8px 16px; font-size: 14px; background: rgba(18, 10, 46, .45); }
 
 .replay-menu { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   background: rgba(18, 10, 46, .55); opacity: 0; transition: opacity .4s; font-family: 'Mali', sans-serif; color: #fff4fa; pointer-events: auto; z-index: 5; }

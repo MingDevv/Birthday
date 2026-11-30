@@ -116,6 +116,7 @@ export function createChapter7() {
       const file = await certificateFile(canvas);
       ui.button({ label: 'เซฟเป็นวอลเปเปอร์', className: 'save-btn', onClick: () => saveCertificateFile(file) });
       const tip = ui.panel('save-tip'); tip.textContent = 'หรือกดค้างที่รูปเพื่อบันทึก';
+      ui.button({ label: '⟲ กลับไปหน้าแรก', className: 'home-btn', onClick: () => { progress.reset(); location.replace(location.pathname); } });
       hint = null;
     },
     dispose() { for (const c of cleanups.splice(0)) c(); }

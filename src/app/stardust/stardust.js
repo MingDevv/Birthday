@@ -7,6 +7,7 @@ attribute vec3 aFrom, aTo, aColFrom, aColTo;
 attribute float aSizeFrom, aSizeTo, aSeed, aTag;
 varying vec3 vCol;
 varying float vAlpha;
+varying float vFlare;
 ${MORPH_GLSL}
 void main() {
   float m = pointMorph(uMorph, aSeed, uStagger);
@@ -30,6 +31,8 @@ void main() {
   gl_Position = projectionMatrix * mv;
   float size = mix(aSizeFrom, aSizeTo, m) * uSizeMul;
   gl_PointSize = clamp(size * uPixel * (10.0 / max(-mv.z, 0.05)), 0.0, 48.0);
+  // big points get a twinkling four-point flare
+  vFlare = smoothstep(9.0, 26.0, gl_PointSize / max(uPixel / 3.2, 0.5)) * (0.55 + 0.45 * sin(uTime * (1.7 + aSeed * 2.3) + aSeed * 40.0));
 }
 `;
 
@@ -37,14 +40,21 @@ const fragmentShader = /* glsl */`
 uniform float uOpacity, uGain;
 varying vec3 vCol;
 varying float vAlpha;
+varying float vFlare;
 void main() {
   vec2 q = gl_PointCoord - 0.5;
   float d2 = dot(q, q) * 4.0;
   if (d2 > 1.0) discard;
-  float core = exp(-d2 * 7.0);
-  float halo = (1.0 - d2) * 0.22;
-  float a = (core + halo) * vAlpha * uOpacity * uGain;
-  gl_FragColor = vec4(vCol * a, a);
+  float core = exp(-d2 * 9.0);
+  float hot = exp(-d2 * 60.0);
+  float halo = (1.0 - d2) * 0.16;
+  vec2 aq = abs(q) * 2.0;
+  float flare = (exp(-aq.y * 28.0) * (1.0 - aq.x) + exp(-aq.x * 28.0) * (1.0 - aq.y)) * vFlare;
+  float a = (core + halo + flare * 0.9) * vAlpha * uOpacity * uGain;
+  // a touch more saturation and a white-hot centre (display-space colour, summed additively)
+  vec3 c = mix(vec3(dot(vCol, vec3(0.299, 0.587, 0.114))), vCol, 1.25);
+  c = clamp(c, 0.0, 1.0) + hot * 0.55;
+  gl_FragColor = vec4(c * a, a);
 }
 `;
 

@@ -3,7 +3,7 @@ export const CHAPTER_NAMES = ['แกะกล่องของขวัญ', '
 export const shouldShowReplay = (progress, flags) => !!(progress.finished && progress.unlocked && !flags.ch && !flags.demo);
 
 /** "Jump to a chapter" menu shown on return visits. */
-export function createReplayMenu({ root, onPick }) {
+export function createReplayMenu({ root, onPick, onRestart = () => onPick(1) }) {
   const el = document.createElement('div');
   el.className = 'replay-menu';
   el.innerHTML = '<div class="rm-title">กลับมาดูอีกแล้วเหรอ</div><div class="rm-list"></div>';
@@ -17,8 +17,8 @@ export function createReplayMenu({ root, onPick }) {
     list.append(b);
   });
   const restart = document.createElement('button');
-  restart.type = 'button'; restart.className = 'rm-restart'; restart.textContent = 'เริ่มใหม่ตั้งแต่ต้น';
-  restart.addEventListener('click', () => onPick(1));
+  restart.type = 'button'; restart.className = 'rm-restart'; restart.textContent = 'เริ่มใหม่ตั้งแต่ใส่รหัส';
+  restart.addEventListener('click', () => onRestart());
   el.append(restart);
   return {
     show() { root.append(el); requestAnimationFrame?.(() => el.classList.add('on')); },

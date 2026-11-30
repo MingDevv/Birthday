@@ -67,8 +67,8 @@ void main() {
   col += hsv(hue, 0.8, 1.0) * exp(-r * 11.0) * (0.22 + 0.45 * s);
   col += vec3(1.0) * exp(-r * 38.0) * (0.35 + 0.6 * s);
   col += vec3(1.0, 0.745, 0.882) * uFlash;
+  // written straight as display colour (no linear→sRGB lift), so faint glow stays dark
   gl_FragColor = vec4(col * uOpacity, 1.0);
-  // written straight as display colour: no linear→sRGB lift, so faint glow stays dark
 }
 `;
 
@@ -95,7 +95,6 @@ void main() {
   if (d2 > 1.0) discard;
   float a = (exp(-d2 * 6.0) + exp(-d2 * 40.0) * 0.8) * vA;
   gl_FragColor = vec4((vCol + vec3(exp(-d2 * 40.0) * 0.6)) * a, a);
-  // written straight as display colour: no linear→sRGB lift, so faint glow stays dark
 }
 `;
 

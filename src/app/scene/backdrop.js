@@ -13,6 +13,7 @@ varying vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }
 `;
 const quadFrag = /* glsl */`
+vec3 toDisplay(vec3 c) { c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 uniform float uTime, uGlow, uNeb, uBokeh, uDark, uAspect;
 uniform vec2 uPar;
 uniform vec3 uC0, uC1, uC2, uC3;
@@ -44,7 +45,7 @@ void main() {
   }
   col *= 1.0 - uDark * 0.75;
   gl_FragColor = vec4(col, 1.0);
-  #include <colorspace_fragment>
+  gl_FragColor.rgb = toDisplay(gl_FragColor.rgb); // display-space, same with or without bloom
 }
 `;
 
@@ -62,6 +63,7 @@ void main() {
 }
 `;
 const starFrag = /* glsl */`
+vec3 toDisplay(vec3 c) { c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 uniform float uOpacity;
 varying vec3 vCol; varying float vA;
 void main() {
@@ -69,7 +71,7 @@ void main() {
   if (d2 > 1.0) discard;
   float a = exp(-d2 * 5.0) * vA * uOpacity;
   gl_FragColor = vec4(vCol * a, a);
-  #include <colorspace_fragment>
+  gl_FragColor.rgb = toDisplay(gl_FragColor.rgb); // display-space, same with or without bloom
 }
 `;
 

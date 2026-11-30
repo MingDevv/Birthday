@@ -7,6 +7,7 @@ import { createLoop } from './core/loop.js';
 import { bindResize, CAMERA_FOV, CAMERA_Z } from './core/viewport.js';
 import { applyCssVars } from './theme.js';
 import { syncPixelRatio } from './core/pixelRatio.js';
+import { createPost } from './core/post.js';
 import { makeRng } from './stardust/rng.js';
 import { createStardust } from './stardust/stardust.js';
 import * as shapes from './stardust/shapes.js';
@@ -60,22 +61,16 @@ async function boot() {
     uiRoot: document.getElementById('ui'),
     fitScale: 1
   };
-  bindResize({ renderer, camera, onResize: (w, h, s) => { ctx.fitScale = s; ctx.onResize?.(w, h, s); } });
+  const post = createPost({ renderer, scene, camera, tier: flags.nobloom ? 'low' : quality.tier });
+  ctx.post = post;
+  bindResize({ renderer, camera, onResize: (w, h, s) => { post.setSize(w, h); ctx.fitScale = s; ctx.onResize?.(w, h, s); } });
 
-  // pass 1: world (layer 0); pass 2: overlay actors like the cat (layer 1) on a cleared depth buffer
+  // world (layer 0) through bloom; overlay actors like the cat (layer 1) crisp on a cleared depth buffer
   renderer.autoClear = false;
-  const renderAll = () => {
-    renderer.clear();
-    camera.layers.set(0);
-    renderer.render(scene, camera);
-    renderer.clearDepth();
-    camera.layers.set(1);
-    renderer.render(scene, camera);
-    camera.layers.set(0);
-  };
+  const renderAll = () => post.render();
   const loop = createLoop({ renderer, scene, camera, render: () => (ctx.render ? ctx.render() : renderAll()) });
   ctx.loop = loop;
-  const governor = createFrameGovernor({ renderer, composer: { setPixelRatio() {}, setSize() {} }, initialConfig: quality, onTierChange: (q) => { ctx.tier = q.tier; syncPixelRatio(ctx); } });
+  const governor = createFrameGovernor({ renderer, composer: post, initialConfig: quality, onTierChange: (q) => { ctx.tier = q.tier; syncPixelRatio(ctx); } });
   loop.onFrame((dt) => governor.update(dt));
   if (flags.qa || flags.fps) {
     const times = [];
@@ -91,9 +86,15 @@ async function boot() {
   await setupCtx(ctx);
   if (flags.demo) return;
   if (shouldShowReplay(ctx.progress, flags)) {
-    const menu = createReplayMenu({ root: document.body, onPick: (n) => { ctx.sfx.unlock(); ctx.sfx.startMusic(); menu.hide(); director.start(n); } });
+    const menu = createReplayMenu({ root: document.body, onPick: (n) => { ctx.sfx.unlock(); ctx.sfx.startMusic(); menu.hide(); director.start(n); }, onRestart: () => restartFromPasscode(ctx) });
     menu.show();
   } else director.start(flags.ch || 1);
+}
+
+/** Forget this device's progress and reload onto the passcode screen. */
+function restartFromPasscode(ctx) {
+  ctx.progress.reset();
+  location.replace(location.pathname);
 }
 
 /** Chapter list. */

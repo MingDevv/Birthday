@@ -9,6 +9,7 @@ export function parseFlags(search = '') {
     fps: p.get('fps') === '1',
     noMic: p.get('nomic') === '1',
     qa: p.get('qa') === '1',
+    nobloom: p.get('bloom') === '0',
     demo: p.get('demo') || null
   };
 }
