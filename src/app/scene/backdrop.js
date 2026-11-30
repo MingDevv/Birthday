@@ -5,7 +5,7 @@ const MOODS = {
   gift:   { glow: 1.0, neb: 0.55, bokeh: 1.0, dark: 0.0 },
   space:  { glow: 0.0, neb: 0.25, bokeh: 0.0, dark: 0.85 },
   sky:    { glow: 0.45, neb: 0.9, bokeh: 0.35, dark: 0.35 },
-  ending: { glow: 0.8, neb: 0.7, bokeh: 0.8, dark: 0.15 }
+  ending: { glow: 0.35, neb: 0.65, bokeh: 0.5, dark: 0.45 }
 };
 
 const quadVert = /* glsl */`

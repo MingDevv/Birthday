@@ -17,6 +17,7 @@ import { createUi } from './ui/ui.js';
 import { createSfx } from './audio/sfx.js';
 import { MEMORIES, CAT_LINES, PIG_CONSTELLATION_ENABLED } from './content.js';
 import { createCatGuide } from './scene/catGuide.js';
+import { createSparkFx } from './scene/sparkFx.js';
 import { CONSTELLATIONS } from './data/constellations.js';
 import { createChapter1 } from './chapters/ch1Gift.js';
 import { createChapter2 } from './chapters/ch2Warp.js';
@@ -95,6 +96,31 @@ async function boot() {
   } else director.start(flags.ch || 1);
 }
 
+/** Finger trail, tap rings, and a shockwave whenever stardust finishes forming a shape. */
+function setupSparkles(ctx) {
+  const fx = createSparkFx({ camera: ctx.camera, tier: ctx.tier, pixelRatio: ctx.renderer.getPixelRatio() });
+  ctx.fx = fx;
+  ctx.loop.onFrame((dt) => fx.update(dt));
+  let last = null;
+  addEventListener('pointerdown', (e) => { fx.tap(e.clientX, e.clientY); last = [e.clientX, e.clientY]; }, true);
+  addEventListener('pointermove', (e) => {
+    if (!e.buttons && e.pointerType === 'mouse') return;
+    if (last && Math.hypot(e.clientX - last[0], e.clientY - last[1]) < 7) return;
+    last = [e.clientX, e.clientY];
+    fx.trail(e.clientX, e.clientY);
+  }, true);
+  addEventListener('pointerup', () => { last = null; }, true);
+  const sd = ctx.stardust;
+  const morph = sd.morphTo.bind(sd);
+  const v = new THREE.Vector3();
+  sd.morphTo = (shape, opts = {}) => morph(shape, opts).then(() => {
+    if ((opts.duration ?? 1.6) < 1.8 || sd.uniforms.uOpacity.value < 0.5 || opts.wave === false) return;
+    sd.object.getWorldPosition(v).project(ctx.camera);
+    if (Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2 || v.z > 1) return;
+    fx.shockwave((v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, 0.9);
+  });
+}
+
 /** Forget this device's progress and reload onto the passcode screen. */
 function restartFromPasscode(ctx) {
   ctx.progress.reset();
@@ -109,7 +135,8 @@ async function loadChapters() {
 async function setupCtx(ctx) {
   ctx.rng = makeRng(16);
   ctx.pigEnabled = PIG_CONSTELLATION_ENABLED;
-  ctx.stardust = createStardust({ count: ctx.particleCount, rng: ctx.rng, pixelRatio: ctx.renderer.getPixelRatio() });
+  const ghosts = { low: 0, medium: 1, high: 2, ultra: 2 }[ctx.tier] ?? 1;
+  ctx.stardust = createStardust({ count: ctx.particleCount, rng: ctx.rng, pixelRatio: ctx.renderer.getPixelRatio(), ghosts });
   ctx.scene.add(ctx.stardust.object);
   ctx.loop.onFrame((dt, t) => ctx.stardust.update(dt, t));
   ctx.backdrop = createBackdrop({ tier: ctx.tier, camera: ctx.camera, pixelRatio: ctx.renderer.getPixelRatio() });
@@ -118,6 +145,7 @@ async function setupCtx(ctx) {
   const mood = new URLSearchParams(location.search).get('mood');
   if (mood) ctx.backdrop.setMood(mood, { duration: 0.01 });
   ctx.ui = createUi(ctx.uiRoot);
+  setupSparkles(ctx);
   ctx.sfx = createSfx();
   ctx.ui.muteButton(ctx.sfx);
   // music: (re)start on taps — covers replays from the menu and iOS "interrupted" audio after a lock

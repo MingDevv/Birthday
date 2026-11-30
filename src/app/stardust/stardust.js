@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MORPH_GLSL, blendInto, pointMorph } from './morph.js';
 
 const vertexShader = /* glsl */`
-uniform float uMorph, uStagger, uSwirl, uTime, uPixel, uRibbon, uWind, uTwinkle, uSizeMul;
+uniform float uMorph, uStagger, uSwirl, uTime, uPixel, uRibbon, uWind, uTwinkle, uSizeMul, uShimmer;
 attribute vec3 aFrom, aTo, aColFrom, aColTo;
 attribute float aSizeFrom, aSizeTo, aSeed, aTag;
 varying vec3 vCol;
@@ -25,6 +25,13 @@ void main() {
     p.y -= uWind * h * 0.35;
   }
   vCol = mix(aColFrom, aColTo, m);
+  // rainbow shimmer: a soft band of colour that sweeps across the shape
+  float wave = sin(dot(p, vec3(0.9, 0.65, 0.35)) * 1.1 - uTime * 1.5);
+  float band = smoothstep(0.55, 1.0, wave);
+  vec3 rainbow = 0.55 + 0.45 * cos(6.2831 * (dot(p, vec3(0.12, 0.09, 0.05)) - uTime * 0.12 + vec3(0.0, 0.22, 0.55)));
+  rainbow.g *= 0.72; // candy pinks, lilacs, sky blues and golds; little green
+  float lum = max(max(vCol.r, vCol.g), vCol.b);
+  vCol = mix(vCol, rainbow * max(lum, 0.35) * 1.15, band * uShimmer);
   float tw = mix(1.0, 0.7 + 0.3 * sin(uTime * (1.3 + aSeed * 3.0) + aSeed * 50.0), uTwinkle);
   vAlpha *= tw;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -59,7 +66,7 @@ void main() {
 `;
 
 /** One particle system for the whole story. */
-export function createStardust({ count, rng, pixelRatio = 1 }) {
+export function createStardust({ count, rng, pixelRatio = 1, ghosts = 0 }) {
   const geo = new THREE.BufferGeometry();
   const mk = (size) => new Float32Array(count * size);
   const attrs = {
@@ -76,7 +83,7 @@ export function createStardust({ count, rng, pixelRatio = 1 }) {
   const uniforms = {
     uMorph: { value: 1 }, uStagger: { value: 0.4 }, uSwirl: { value: 0.6 }, uTime: { value: 0 },
     uPixel: { value: 3.2 * pixelRatio }, uRibbon: { value: 0 }, uWind: { value: 0 }, uTwinkle: { value: 1 },
-    uSizeMul: { value: 1 }, uOpacity: { value: 1 },
+    uSizeMul: { value: 1 }, uOpacity: { value: 1 }, uShimmer: { value: 0.55 },
     uGain: { value: 0.5 * Math.sqrt(25000 / count) }
   };
   const material = new THREE.ShaderMaterial({
@@ -87,6 +94,17 @@ export function createStardust({ count, rng, pixelRatio = 1 }) {
   const object = new THREE.Points(geo, material);
   object.frustumCulled = false;
   object.renderOrder = 2;
+
+  // comet tails: dimmer copies that run a little behind in the morph, only while morphing
+  const ghostList = Array.from({ length: ghosts }, (_, k) => {
+    const gu = { ...uniforms, uMorph: { value: 1 }, uOpacity: { value: 0 }, uSizeMul: { value: 1 }, uShimmer: { value: 0.9 } };
+    const gm = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: gu, transparent: true, depthWrite: false, depthTest: true,
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+    const g = new THREE.Points(geo, gm);
+    g.frustumCulled = false; g.renderOrder = 1; g.visible = false;
+    object.add(g);
+    return { g, gu, lag: 0.03 * (k + 1), fade: 0.5 / (k + 1) };
+  });
 
   let tween = null;
   const scratch = mk(3);
@@ -155,7 +173,17 @@ export function createStardust({ count, rng, pixelRatio = 1 }) {
         uniforms.uMorph.value = Math.min(1, tween.t / tween.duration);
         if (uniforms.uMorph.value >= 1) { const r = tween.resolve; tween = null; r(); }
       }
+      const m = uniforms.uMorph.value;
+      for (const gh of ghostList) {
+        const on = m < 1 && m > 0.02;
+        gh.g.visible = on;
+        if (!on) continue;
+        gh.gu.uMorph.value = Math.max(0, m - gh.lag);
+        // tails are strongest mid-flight
+        gh.gu.uOpacity.value = uniforms.uOpacity.value * gh.fade * Math.sin(Math.PI * m);
+        gh.gu.uSizeMul.value = uniforms.uSizeMul.value * 0.85;
+      }
     },
-    dispose() { geo.dispose(); material.dispose(); }
+    dispose() { geo.dispose(); material.dispose(); for (const gh of ghostList) gh.g.material.dispose(); }
   };
 }

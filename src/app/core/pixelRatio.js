@@ -3,4 +3,5 @@ export function syncPixelRatio(ctx) {
   const pr = ctx.renderer.getPixelRatio();
   ctx.stardust?.setPixelRatio(pr);
   ctx.backdrop?.setPixelRatio(pr);
+  ctx.fx?.setPixelRatio(pr);
 }
