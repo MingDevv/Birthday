@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createPasscode, ribbonProgress } from '../logic/passcode.js';
 import { giftBox, scatter } from '../stardust/shapes.js';
-import { CAT_LINES } from '../content.js';
+import { CAT_LINES, UI_TEXT, CHAPTER_TITLES } from '../content.js';
 import { wait, toScreen, onPointer, tweenValue } from './util.js';
 
 export function keypad(ctx) {
@@ -9,7 +9,10 @@ export function keypad(ctx) {
   return new Promise((resolve) => {
     const pc = createPasscode();
     const panel = ui.panel('keypad');
-    panel.innerHTML = '<div class="kp-title">รหัสลับของขวัญ</div><p class="kp-sub">ใส่ <strong>วันเกิดของคนที่ส่งลิงก์นี้มาให้คุณ</strong><br><span>(ตัวเลขวัน/เดือน/ปี เช่น 010142 หรือ 1142 แล้วกด ✓)</span></p><div class="kp-dots"></div><div class="kp-msg"></div><div class="kp-grid"></div>';
+    panel.innerHTML = '<div class="kp-title"></div><p class="kp-sub">ใส่ <strong></strong><br><span></span></p><div class="kp-dots"></div><div class="kp-msg"></div><div class="kp-grid"></div>';
+    panel.querySelector('.kp-title').textContent = UI_TEXT.keypadTitle;
+    panel.querySelector('.kp-sub strong').textContent = UI_TEXT.keypadAsk;
+    panel.querySelector('.kp-sub span').textContent = UI_TEXT.keypadExample;
     const msg = panel.querySelector('.kp-msg');
     const dots = panel.querySelector('.kp-dots');
     // as many dots as typed (at least 6), so 4- to 8-digit dates all fit
@@ -72,7 +75,7 @@ export function createChapter1() {
         tweenValue(loop, { from: 0.4, to: 1, duration: 1.2, onUpdate: (v) => { stardust.uniforms.uOpacity.value = v; } });
       }
 
-      ui.chapterChip(1, 7, 'เปิดกล่องของขวัญ');
+      ui.chapterChip(1, 7, CHAPTER_TITLES[0]);
       cat.say(CAT_LINES.hello, { ms: 0 });
       wait(2000).then(() => cat.say(CAT_LINES.hello2, { ms: 0 }));
       // the gift appears

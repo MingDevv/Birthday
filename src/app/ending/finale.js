@@ -91,7 +91,7 @@ function meteorOverlay(ctx, seconds = 3.6) {
   });
 }
 
-export async function playFinale(ctx, { wish, signature, bye }) {
+export async function playFinale(ctx, { wish, signature, bye, name = 'ข้าวหอม' }) {
   const { stardust, backdrop, ui, cat, sfx, loop, rng, renderer, fx } = ctx;
   const obj = stardust.object;
   backdrop.setMood('space', { duration: 1.6 });
@@ -100,7 +100,7 @@ export async function playFinale(ctx, { wish, signature, bye }) {
 
   // 1. meteor shower; the stardust rides in with it and lands as her name
   const n = stardust.count;
-  const target = await nameShape(n, rng);
+  const target = await nameShape(n, rng, name);
   obj.position.set(0, 0.15, 0); obj.rotation.set(0, 0, 0); obj.scale.setScalar(ctx.fitScale * 1.05);
   stardust.set(showerStart(n, rng));
   stardust.uniforms.uOpacity.value = 1;

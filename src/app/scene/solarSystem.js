@@ -6,6 +6,8 @@ import * as THREE from 'three';
  * All shaders write display-space colour (see core/post.js).
  */
 
+import { TEXTS } from '../../config/texts.js';
+
 const TEX = (f) => `${import.meta.env.BASE_URL}textures/planets/${f}`;
 
 export const SOLAR_PLANETS = {
@@ -31,6 +33,8 @@ export const SOLAR_PLANETS = {
     map: '2k_saturn.jpg', ring: '2k_saturn_ring_alpha.png', base: '#e6cf98', atmo: '#ffe7b0', r: 0.33, orbit: 2.52, speed: 0.11
   }
 };
+// names and meanings come from src/config/texts.js
+for (const [k, p] of Object.entries(SOLAR_PLANETS)) Object.assign(p, TEXTS.planets[k] || {});
 export const SYSTEM_RADIUS = 2.52 + 0.33 * 1.3;
 
 const DISPLAY = /* glsl */`

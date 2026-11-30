@@ -1,6 +1,6 @@
 import { cake, scatter } from '../stardust/shapes.js';
 import { createBlowDetector, candlesToExtinguish, openMic as realOpenMic } from '../audio/blow.js';
-import { PLANET, CAT_LINES } from '../content.js';
+import { PLANET, CAT_LINES, UI_TEXT } from '../content.js';
 import { wait, nextTap as realNextTap, tweenValue } from './util.js';
 import { makeRng } from '../stardust/rng.js';
 
@@ -47,7 +47,7 @@ export function createChapter6({ openMic = realOpenMic, nextTap = realNextTap } 
 
       // fallback first: always visible
       const hold = ui.hold({
-        label: 'กดค้างเพื่อเป่าเทียน', duration: 1.44,
+        label: UI_TEXT.holdBlow, duration: 1.44,
         onProgress: (p) => setOut(Math.floor(p * CANDLES)),
         onDone: () => setOut(CANDLES)
       });

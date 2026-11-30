@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { stepWarp, initialWarp } from '../logic/warp.js';
 import { createWarpTunnel } from '../scene/warpTunnel.js';
 import { gateRing, galaxy, scatter } from '../stardust/shapes.js';
-import { CAT_LINES } from '../content.js';
+import { CAT_LINES, UI_TEXT } from '../content.js';
 import { wait, tweenValue } from './util.js';
 
 const HUES = [275, 295, 315, 335, 350, 15, 28, 205, 220, 245, 265, 285, 305, 325, 345, 300, 320];
@@ -43,7 +43,7 @@ export function createChapter2() {
       let state = initialWarp();
       let riserPlayed = false;
       const hold = ui.hold({
-        label: 'กดค้างเพื่อวาร์ป', duration: 99,
+        label: UI_TEXT.holdWarp, duration: 99,
         onPress: () => { sfx.unlock(); sfx.startMusic(); if (!riserPlayed) { riserPlayed = true; sfx.warpRise(2.6); } ui.hush(); }
       });
 

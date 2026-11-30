@@ -1,4 +1,6 @@
-export const CHAPTER_NAMES = ['เปิดกล่องของขวัญ', 'วาร์ปย้อนเวลา 16 ปี', 'ท้องฟ้าของเธอ', 'ระบบสุริยะของเรา', 'ดาวลูกหมู-001', 'อธิษฐานแล้วเป่าเทียน', 'จดหมายกับพลุวันเกิด'];
+import { CHAPTER_TITLES, UI_TEXT } from '../content.js';
+
+export const CHAPTER_NAMES = CHAPTER_TITLES;
 
 export const shouldShowReplay = (progress, flags) => !!(progress.finished && progress.unlocked && !flags.ch && !flags.demo);
 
@@ -6,7 +8,8 @@ export const shouldShowReplay = (progress, flags) => !!(progress.finished && pro
 export function createReplayMenu({ root, onPick, onRestart = () => onPick(1) }) {
   const el = document.createElement('div');
   el.className = 'replay-menu';
-  el.innerHTML = '<div class="rm-title">กลับมาเที่ยวอีกแล้วเหรอ~</div><div class="rm-list"></div>';
+  el.innerHTML = '<div class="rm-title"></div><div class="rm-list"></div>';
+  el.querySelector('.rm-title').textContent = UI_TEXT.replayTitle;
   const list = el.querySelector('.rm-list');
   CHAPTER_NAMES.forEach((name, i) => {
     const b = document.createElement('button');
@@ -17,7 +20,7 @@ export function createReplayMenu({ root, onPick, onRestart = () => onPick(1) }) 
     list.append(b);
   });
   const restart = document.createElement('button');
-  restart.type = 'button'; restart.className = 'rm-restart'; restart.textContent = 'เริ่มใหม่ตั้งแต่ใส่รหัส';
+  restart.type = 'button'; restart.className = 'rm-restart'; restart.textContent = UI_TEXT.replayRestart;
   restart.addEventListener('click', () => onRestart());
   el.append(restart);
   return {

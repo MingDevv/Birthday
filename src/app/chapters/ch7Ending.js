@@ -1,5 +1,5 @@
 import { scatter } from '../stardust/shapes.js';
-import { ENDING, PLANET, CAT_LINES } from '../content.js';
+import { ENDING, PLANET, CAT_LINES, UI_TEXT } from '../content.js';
 import { playFinale } from '../ending/finale.js';
 import { wait, nextTap, tweenValue, onPointer } from './util.js';
 
@@ -102,9 +102,9 @@ export function createChapter7() {
 
       // 4. finale: meteor shower → her name and 16 → fireworks → goodbye (taps keep the fireworks going)
       // the last screen stays alive after run() resolves, so the finale's taps/sway are not in cleanups
-      await playFinale(ctx, { wish: PLANET.wishTitle, signature: PLANET.signature, bye: CAT_LINES.bye });
+      await playFinale(ctx, { wish: PLANET.wishTitle, signature: PLANET.signature, bye: CAT_LINES.bye, name: PLANET.recipientName });
       progress.setFinished();
-      ui.button({ label: '⟲ กลับไปหน้าแรก', className: 'home-btn', onClick: () => { progress.reset(); location.replace(location.pathname); } });
+      ui.button({ label: UI_TEXT.home, className: 'home-btn', onClick: () => { progress.reset(); location.replace(location.pathname); } });
       const tip = ui.panel('save-tip'); tip.textContent = CAT_LINES.fireworks;
       hint = null;
     },

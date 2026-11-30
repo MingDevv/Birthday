@@ -1,4 +1,5 @@
 import './ui.css';
+import { CAT_NAME } from '../content.js';
 
 const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
 
@@ -14,6 +15,7 @@ export function createUi(root) {
   const layer = el('div', 'ui-layer');
   root.append(layer);
   const bubble = el('div', 'cat-bubble');
+  bubble.dataset.name = CAT_NAME;
   layer.append(bubble);
   let bubbleTimer = 0;
   const owned = new Set();
