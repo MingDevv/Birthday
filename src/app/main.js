@@ -15,7 +15,7 @@ import { rasterizeText, pointsFromAlphaMask } from './stardust/textPoints.js';
 import { createBackdrop } from './scene/backdrop.js';
 import { createUi } from './ui/ui.js';
 import { createSfx } from './audio/sfx.js';
-import { MEMORIES, CAT_LINES, PIG_CONSTELLATION_ENABLED } from './content.js';
+import { MEMORIES, CAT_LINES, PIG_CONSTELLATION_ENABLED, PLANET as PLANET_TEXT } from './content.js';
 import { createCatGuide } from './scene/catGuide.js';
 import { createSparkFx } from './scene/sparkFx.js';
 import { CONSTELLATIONS } from './data/constellations.js';
@@ -180,6 +180,9 @@ async function setupCtx(ctx) {
     ctx.cat.enter().then(() => ctx.cat.say(CAT_LINES.arrive, { ms: 0 }));
   }
   if (ctx.flags.demo === '1') runShapeDemo(ctx);
+  if (ctx.flags.demo === 'finale') {
+    import('./ending/finale.js').then(({ playFinale }) => playFinale(ctx, { wish: PLANET_TEXT.wishTitle, signature: PLANET_TEXT.signature, bye: CAT_LINES.bye }));
+  }
   if (ctx.flags.demo === 'ui') {
     ctx.backdrop.setMood('sky', { duration: 0.01 });
     ctx.ui.say('ลากนิ้วโยงดาวตามที่กะพริบ', { ms: 0 });

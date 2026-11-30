@@ -1,6 +1,6 @@
 import { scatter } from '../stardust/shapes.js';
 import { ENDING, PLANET, CAT_LINES } from '../content.js';
-import { renderCertificate, certificateFile, saveCertificateFile } from '../ending/certificate.js';
+import { playFinale } from '../ending/finale.js';
 import { wait, nextTap, tweenValue, onPointer } from './util.js';
 
 /** Five slow shooting stars on a 2D overlay; tap each to reveal a wish. */
@@ -100,23 +100,12 @@ export function createChapter7() {
       await wait(2600);
       ui.remove(secret); ui.remove(dim);
 
-      // 4. the star certificate
-      const sky = await fetch(`${import.meta.env.BASE_URL}data/birth-sky.json`).then((r) => r.json()).catch(() => ({ stars: [], constellations: [] }));
-      const canvas = await renderCertificate({ sky, name: PLANET.planetName, recipient: PLANET.recipientName, signature: PLANET.signature });
-      ctx.qa = ctx.qa || {}; ctx.qa.certificate = canvas;
-      const sheet = ui.panel('cert');
-      const img = document.createElement('img');
-      img.alt = `ใบรับรองดาว ${PLANET.planetName}`;
-      img.src = canvas.toDataURL('image/png');
-      sheet.append(img);
-      requestAnimationFrame(() => sheet.classList.add('on'));
-      sfx.chime();
+      // 4. finale: meteor shower → her name and 16 → fireworks → goodbye (taps keep the fireworks going)
+      // the last screen stays alive after run() resolves, so the finale's taps/sway are not in cleanups
+      await playFinale(ctx, { wish: PLANET.wishTitle, signature: PLANET.signature, bye: CAT_LINES.bye });
       progress.setFinished();
-      await wait(1200);
-      const file = await certificateFile(canvas);
-      ui.button({ label: 'เซฟเป็นวอลเปเปอร์', className: 'save-btn', onClick: () => saveCertificateFile(file) });
-      const tip = ui.panel('save-tip'); tip.textContent = 'หรือกดค้างที่รูปเพื่อบันทึก';
       ui.button({ label: '⟲ กลับไปหน้าแรก', className: 'home-btn', onClick: () => { progress.reset(); location.replace(location.pathname); } });
+      const tip = ui.panel('save-tip'); tip.textContent = CAT_LINES.fireworks;
       hint = null;
     },
     dispose() { for (const c of cleanups.splice(0)) c(); }

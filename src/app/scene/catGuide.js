@@ -53,7 +53,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
   const pos = new THREE.Vector3(); const target = new THREE.Vector3();
   let homeSpot = new THREE.Vector3();
   let homeDrop = 0;
-  let peeking = false; let idleT = 0;
+  let peeking = false; let idleT = 0; let hop = null;
   const peekSpot = () => computeHome().clone().add(new THREE.Vector3(-0.28, -0.82, 0));
   let move = null; let flip = null; let helmetOff = null;
   const taps = createTapCounter({ n: 5, windowMs: 2500 });
@@ -106,6 +106,8 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
       return glide(spot, 1.1);
     },
     say(text, opts) { idleT = 0; ui.say(text, opts); },
+    /** Happy goodbye: three little hops with a wiggle. */
+    wave() { hop = { t: 0 }; },
     /** Screen hit test (NDC); counts taps for the easter egg. */
     hit(ndcX, ndcY) {
       if (!root.visible) return false;
@@ -141,6 +143,13 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
       root.position.copy(pos);
       body.position.y = Math.sin(t * 1.3) * 0.05;
       body.rotation.z = Math.sin(t * 0.7) * 0.08;
+      if (hop) {
+        hop.t += dt;
+        const k = hop.t / 1.8;
+        body.position.y += Math.abs(Math.sin(k * Math.PI * 3)) * 0.18 * (1 - k);
+        body.rotation.z += Math.sin(hop.t * 14) * 0.18 * (1 - k);
+        if (k >= 1) hop = null;
+      }
       if (flip) {
         flip.t += dt;
         const k = Math.min(1, flip.t / 0.9);
