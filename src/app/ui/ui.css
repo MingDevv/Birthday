@@ -145,7 +145,7 @@
   background: radial-gradient(closest-side, rgba(18, 10, 46, .62), rgba(18, 10, 46, .35) 60%, rgba(18, 10, 46, 0));
 }
 .writing .g { filter: blur(2px); transition: opacity .3s, filter .35s; }
-.panel.finale-msg { top: calc(11% + env(safe-area-inset-top)); }
+.panel.finale-msg { top: calc(16% + env(safe-area-inset-top)); }
 .panel.finale-msg { width: min(94vw, 520px); }
 .panel.finale-msg .line.title { font-size: 21px; white-space: nowrap; }
 .panel.finale-msg .line.sub { font-size: 15px; margin-top: 4px; }

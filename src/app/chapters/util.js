@@ -38,8 +38,10 @@ export function tweenValue(loop, { from, to, duration, ease = (k) => k * k * (3 
     const off = loop.onFrame((dt) => {
       t += dt;
       const k = Math.min(1, t / duration);
-      onUpdate(from + (to - from) * ease(k));
-      if (k >= 1) { off(); resolve(); }
+      let failed = false;
+      try { onUpdate(from + (to - from) * ease(k)); } catch (err) { failed = true; console.error('tween update failed; finishing early', err); }
+      // a broken tween still finishes, so nothing awaiting it can hang
+      if (k >= 1 || failed) { off(); resolve(); }
     });
   });
 }

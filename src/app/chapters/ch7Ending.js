@@ -48,7 +48,7 @@ function shootingStars(ctx, messages) {
       down: (e) => {
         const h = head();
         if (!h || Math.hypot(e.clientX - h[0], e.clientY - h[1]) > 64) return;
-        star = null; sfx.chime();
+        star = null; sfx.chime(); ui.hush();
         if (card) ui.remove(card);
         card = ui.panel('wish-card');
         ui.write(card, [messages[index]], { cps: 22 });

@@ -69,8 +69,8 @@ export function createChapter5() {
       // 4. the new star: crisp sprite at the centre, its name circling it
       const lift = camera.aspect < 1 ? 0.9 : 0.3;
       tweenValue(loop, { from: 1, to: ctx.fitScale * 0.92, duration: 1.6, onUpdate: (v) => obj.scale.setScalar(v) });
-      tweenValue(loop, { from: 0, to: lift, duration: 1.6, onUpdate: (v) => { obj.position.set(0, v, 0); core.object.position.set(0, v, 0); } });
-      tweenValue(loop, { from: 1.4, to: 2.6, duration: 1.6, onUpdate: (v) => core.setSize(v) });
+      tweenValue(loop, { from: 0, to: lift, duration: 1.6, onUpdate: (v) => { obj.position.set(0, v, 0); core?.object.position.set(0, v, 0); } });
+      tweenValue(loop, { from: 1.4, to: 2.6, duration: 1.6, onUpdate: (v) => core?.setSize(v) });
       tweenValue(loop, { from: gain.value, to: ctx.baseGain * 1.05, duration: 1.2, onUpdate: (v) => { gain.value = v; } });
       tweenValue(loop, { from: 0, to: 1, duration: 0.6, onUpdate: (v) => { opa.value = v; } });
       tweenValue(loop, { from: size.value, to: 1, duration: 1.2, onUpdate: (v) => { size.value = v; } });
@@ -94,8 +94,8 @@ export function createChapter5() {
       const tapHint = ui.panel('tap-next'); tapHint.textContent = CAT_LINES.nameTap;
       await nextTap(ctx.renderer.domElement);
       ui.remove(tapHint); ui.remove(tag); ui.hush();
-      tweenValue(loop, { from: 1, to: 0, duration: 0.8, onUpdate: (v) => core.setOpacity(v) });
-      await wait(500);
+      const fading = core;
+      await tweenValue(loop, { from: 1, to: 0, duration: 0.8, onUpdate: (v) => fading.setOpacity(v) });
     },
     dispose() {
       for (const c of cleanups.splice(0)) c();

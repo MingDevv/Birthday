@@ -127,7 +127,7 @@ export async function playFinale(ctx, { wish, signature, bye, name = 'ข้า�
   await wait(900);
   cat.setHomeDrop?.(0.7);
   await cat.enter();
-  cat.say(bye, { ms: 0 });
+  cat.say(bye, { ms: 4000 });   // then the cat slips into its corner so the buttons stay clear
   cat.wave?.();
 
   // 4. from now on every tap is a firework

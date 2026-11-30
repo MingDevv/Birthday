@@ -86,3 +86,16 @@ describe('loop + viewport', () => {
     expect(frac(1440, 900)).toBeCloseTo(0.8);
   });
 });
+
+import { runSubs } from '../src/app/core/loop.js';
+describe('frame loop', () => {
+  it('a throwing subscriber is dropped and the others keep running', () => {
+    const seen = []; const errors = [];
+    const subs = new Set([() => seen.push('a'), () => { throw new Error('boom'); }, () => seen.push('c')]);
+    runSubs(subs, 0.016, 1, (e) => errors.push(e.message));
+    runSubs(subs, 0.016, 2, (e) => errors.push(e.message));
+    expect(seen).toEqual(['a', 'c', 'a', 'c']);
+    expect(errors).toEqual(['boom']);
+    expect(subs.size).toBe(2);
+  });
+});
