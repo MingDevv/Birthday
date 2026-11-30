@@ -86,7 +86,7 @@ export function createChapter2() {
       camera.position.copy(PATH[0]); camera.lookAt(0, 0, 0);
       tweenValue(loop, { from: 0, to: 1, duration: 1.4, onUpdate: (v) => { stardust.uniforms.uOpacity.value = v; } });
       setTimeout(() => ui.remove(yearEl), 1600);
-      cat.say('กาแล็กซีของข้าวหอม', { ms: 2600 });
+      cat.say(CAT_LINES.galaxy, { ms: 2600 });
 
       // the signature glide into the galaxy
       const curve = new THREE.CatmullRomCurve3(PATH, false, 'centripetal');

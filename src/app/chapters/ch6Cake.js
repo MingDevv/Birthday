@@ -47,7 +47,7 @@ export function createChapter6({ openMic = realOpenMic, nextTap = realNextTap } 
 
       // fallback first: always visible
       const hold = ui.hold({
-        label: 'กดค้างเพื่อเป่า', duration: 1.44,
+        label: 'กดค้างเพื่อเป่าเทียน', duration: 1.44,
         onProgress: (p) => setOut(Math.floor(p * CANDLES)),
         onDone: () => setOut(CANDLES)
       });

@@ -72,7 +72,7 @@ export function createChapter1() {
         tweenValue(loop, { from: 0.4, to: 1, duration: 1.2, onUpdate: (v) => { stardust.uniforms.uOpacity.value = v; } });
       }
 
-      ui.chapterChip(1, 7, 'แกะกล่องของขวัญ');
+      ui.chapterChip(1, 7, 'เปิดกล่องของขวัญ');
       cat.say(CAT_LINES.hello, { ms: 0 });
       wait(2000).then(() => cat.say(CAT_LINES.hello2, { ms: 0 }));
       // the gift appears

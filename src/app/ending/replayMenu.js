@@ -1,4 +1,4 @@
-export const CHAPTER_NAMES = ['แกะกล่องของขวัญ', 'วาร์ป 16 ปีแสง', 'ท้องฟ้าของเธอ', 'ความทรงจำ 5 ดวง', 'ดาวลูกหมู-001', 'เป่าเทียน', 'จดหมายและใบรับรองดาว'];
+export const CHAPTER_NAMES = ['เปิดกล่องของขวัญ', 'วาร์ปย้อนเวลา 16 ปี', 'ท้องฟ้าของเธอ', 'ระบบสุริยะของเรา', 'ดาวลูกหมู-001', 'อธิษฐานแล้วเป่าเทียน', 'จดหมายกับพลุวันเกิด'];
 
 export const shouldShowReplay = (progress, flags) => !!(progress.finished && progress.unlocked && !flags.ch && !flags.demo);
 
@@ -6,7 +6,7 @@ export const shouldShowReplay = (progress, flags) => !!(progress.finished && pro
 export function createReplayMenu({ root, onPick, onRestart = () => onPick(1) }) {
   const el = document.createElement('div');
   el.className = 'replay-menu';
-  el.innerHTML = '<div class="rm-title">กลับมาดูอีกแล้วเหรอ</div><div class="rm-list"></div>';
+  el.innerHTML = '<div class="rm-title">กลับมาเที่ยวอีกแล้วเหรอ~</div><div class="rm-list"></div>';
   const list = el.querySelector('.rm-list');
   CHAPTER_NAMES.forEach((name, i) => {
     const b = document.createElement('button');

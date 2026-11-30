@@ -10,24 +10,24 @@ const TEX = (f) => `${import.meta.env.BASE_URL}textures/planets/${f}`;
 
 export const SOLAR_PLANETS = {
   venus: {
-    name: 'ดาวศุกร์', meaning: 'ดาวที่สว่างที่สุดบนฟ้า สว่างเหมือนรอยยิ้มของเธอ',
+    name: 'ดาวศุกร์', meaning: 'ดาวที่สว่างที่สุดบนฟ้า แต่ก็ยังสว่างสู้รอยยิ้มของเธอไม่ได้',
     map: '2k_venus_atmosphere.jpg', base: '#e8c48f', atmo: '#ffd9a0', r: 0.25, orbit: 0.88, speed: 0.34
   },
   earth: {
-    name: 'โลกกับดวงจันทร์', meaning: 'ดวงจันทร์วนกลับมาหาโลกเสมอ เหมือนชั้นที่รอฟังมุกของเธอ',
+    name: 'โลกกับดวงจันทร์', meaning: 'ดวงจันทร์ไม่เคยไปไหน คอยหมุนอยู่ข้างโลกเสมอ เหมือนชั้นที่รอฟังมุกเธอ',
     map: '2k_earth_daymap.jpg', clouds: '1k_earth_clouds.jpg', base: '#4a7fd6', atmo: '#8cc4ff', r: 0.27, orbit: 1.24, speed: 0.27,
     moon: { map: '1k_moon.jpg', r: 0.075, dist: 0.44, speed: 1.3 }
   },
   mars: {
-    name: 'ดาวอังคาร', meaning: 'โคจรห่างแค่ไหน ก็ยังวนกลับมาใกล้โลกจนได้ ต่อให้เดินหนีก็เถอะ',
+    name: 'ดาวอังคาร', meaning: 'ต่อให้โคจรหนีไปไกลแค่ไหน สุดท้ายก็วนกลับมาเจอกันอยู่ดี',
     map: '2k_mars.jpg', base: '#c8643c', atmo: '#ffae80', r: 0.21, orbit: 1.6, speed: 0.22
   },
   jupiter: {
-    name: 'ดาวพฤหัสบดี', meaning: 'ดาวที่ใหญ่ที่สุด คอยปกป้องดาวดวงอื่นอยู่เงียบๆ เหมือนความใส่ใจของเธอ',
+    name: 'ดาวพฤหัสบดี', meaning: 'ดาวที่ใจใหญ่ที่สุด คอยปกป้องดาวดวงอื่นเงียบๆ เหมือนที่เธอใส่ใจทุกคน',
     map: '2k_jupiter.jpg', base: '#d9b38c', atmo: '#ffd8b0', r: 0.42, orbit: 2.04, speed: 0.15
   },
   saturn: {
-    name: 'ดาวเสาร์', meaning: 'เจ้าของวงแหวนที่สวยที่สุด เหมือนปีที่ 16 ของเธอ',
+    name: 'ดาวเสาร์', meaning: 'เจ้าของวงแหวนที่สวยที่สุด ขอให้ปีที่ 16 ของเธอสวยแบบนี้เลย',
     map: '2k_saturn.jpg', ring: '2k_saturn_ring_alpha.png', base: '#e6cf98', atmo: '#ffe7b0', r: 0.33, orbit: 2.52, speed: 0.11
   }
 };

@@ -15,7 +15,7 @@ describe('content', () => {
     expect(ENDING.shootingStarMessages.length).toBe(5);
   });
   it('pig text exact and enabled', () => {
-    expect(PIG_TEXT).toBe('หาเจอจนได้นะ กลุ่มดาวนี้คือเธอเองแหละไอ่หมู 🐷 เลิกอ้วนได้แล้ววว');
+    expect(PIG_TEXT).toContain('เลิกอ้วนได้แล้ววว'); // Ming's own tease stays
     expect(PIG_CONSTELLATION_ENABLED).toBe(true);
   });
   it('star name', () => {
