@@ -39,14 +39,12 @@ function headTexture() {
     // white muzzle + chin wrapping the lower front
     blob(g, w, h, U_FRONT, 0.3, 0.11, 0.17, WHITE, 0.3);
     blob(g, w, h, U_FRONT, 0.12, 0.12, 0.14, WHITE, 0.3);
-    blob(g, w, h, U_FRONT, 0.52, 0.014, 0.14, WHITE, 0.6); // thin white blaze up the nose bridge
     // tabby "M" on the forehead and stripes on the crown / cheeks
-    const M = [[-0.06, 0.72], [-0.035, 0.84], [0, 0.75], [0.035, 0.84], [0.06, 0.72]].map(([du, v]) => [U_FRONT + du, v]);
-    stroke(g, w, h, M, 9, GREY_DARK);
-    for (const du of [-0.02, 0.02]) stroke(g, w, h, [[U_FRONT + du, 0.86], [U_FRONT + du * 1.4, 0.98]], 8, GREY_DARK);
-    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
-      const u0 = U_FRONT + s * (0.12 + k * 0.02); const v0 = 0.6 - k * 0.08;
-      stroke(g, w, h, [[u0, v0], [u0 + s * 0.06, v0 - 0.02]], 7, GREY_DARK);
+    const SOFT = '#787a87';
+    for (const du of [-0.025, 0, 0.025]) stroke(g, w, h, [[U_FRONT + du, 0.8], [U_FRONT + du * 1.3, 0.95]], 6, SOFT);
+    for (const s of [-1, 1]) for (let k = 0; k < 2; k++) {
+      const u0 = U_FRONT + s * (0.15 + k * 0.02); const v0 = 0.56 - k * 0.08;
+      stroke(g, w, h, [[u0, v0], [u0 + s * 0.05, v0 - 0.015]], 5, SOFT);
     }
     for (let k = 0; k < 7; k++) { const u = U_FRONT + 0.5 + (k - 3) * 0.06; stroke(g, w, h, [[u, 0.95], [u + 0.01, 0.55]], 10, GREY_DARK); }
   });
@@ -66,21 +64,22 @@ function bodyTexture() {
 function eyeTexture() {
   // equirect: the canvas centre faces forward once the eye geometry is turned; ±0.25 u = ±90°
   return canvasTex(512, 256, (g, w, h) => {
-    g.fillStyle = '#231a26'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2a1f2e'; g.fillRect(0, 0, w, h);
     const cx = w / 2; const cy = h / 2;
-    const iris = g.createRadialGradient(cx, cy + h * 0.08, 0, cx, cy, w * 0.12);
-    iris.addColorStop(0, '#fbe98a'); iris.addColorStop(0.55, '#cbd85c'); iris.addColorStop(1, '#6e9440');
-    g.fillStyle = iris; g.beginPath(); g.ellipse(cx, cy, w * 0.125, h * 0.36, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#1a1220'; g.beginPath(); g.ellipse(cx, cy + h * 0.02, w * 0.08, h * 0.27, 0, 0, Math.PI * 2); g.fill();
+    const iris = g.createLinearGradient(0, cy - h * 0.4, 0, cy + h * 0.4);
+    iris.addColorStop(0, '#2b2430'); iris.addColorStop(0.5, '#4f6a3a'); iris.addColorStop(0.85, '#c9dc6a'); iris.addColorStop(1, '#eef3a0');
+    g.fillStyle = iris; g.beginPath(); g.ellipse(cx, cy, w * 0.14, h * 0.42, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#17101b'; g.beginPath(); g.ellipse(cx, cy - h * 0.02, w * 0.095, h * 0.3, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#ffffff';
-    g.beginPath(); g.ellipse(cx - w * 0.045, cy - h * 0.13, w * 0.032, h * 0.075, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(cx + w * 0.04, cy + h * 0.12, w * 0.014, h * 0.032, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(cx - w * 0.04, cy - h * 0.16, w * 0.05, h * 0.12, -0.3, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(cx + w * 0.05, cy + h * 0.14, w * 0.022, h * 0.05, 0, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 0.8; g.beginPath(); g.ellipse(cx + w * 0.02, cy - h * 0.25, w * 0.014, h * 0.032, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
   });
 }
 function blushTexture() {
   return canvasTex(128, 128, (g, w) => {
     const grad = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-    grad.addColorStop(0, 'rgba(255,130,170,0.75)'); grad.addColorStop(1, 'rgba(255,130,170,0)');
+    grad.addColorStop(0, 'rgba(255,120,165,0.9)'); grad.addColorStop(0.5, 'rgba(255,130,170,0.5)'); grad.addColorStop(1, 'rgba(255,130,170,0)');
     g.fillStyle = grad; g.fillRect(0, 0, w, w);
   });
 }
@@ -111,7 +110,7 @@ export function createClayCat({ scale = 0.25, quality = 'high' } = {}) {
   const furWhite = keep(plush({ color: WHITE }));
   const pinkMat = keep(plush({ color: PINK, roughness: 0.5, sheen: 0.4 }));
   const beanMat = keep(plush({ color: BEAN, roughness: 0.45, sheen: 0.3 }));
-  const inkMat = keep(new THREE.MeshBasicMaterial({ color: '#3b2f3f' }));
+  const inkMat = keep(new THREE.MeshBasicMaterial({ color: '#5a3d4f' }));
   const sphere = (r, s = seg) => keep(new THREE.SphereGeometry(r, s, Math.round(s * 0.75)));
 
   // --- body (chubby pear) ---
@@ -135,16 +134,16 @@ export function createClayCat({ scale = 0.25, quality = 'high' } = {}) {
   // nose
   const nose = new THREE.Mesh(sphere(0.085, 20), pinkMat); nose.scale.set(1.35, 0.85, 0.8); nose.position.set(0, -0.2, 1.07); headPivot.add(nose);
   // mouth ω
-  const mouthCurve = new THREE.CatmullRomCurve3([[-0.2, -0.31], [-0.1, -0.43], [0, -0.35], [0.1, -0.43], [0.2, -0.31]].map(([x, y]) => new THREE.Vector3(x, y, 1.13 - Math.abs(x) * 0.18)));
-  const mouth = new THREE.Mesh(keep(new THREE.TubeGeometry(mouthCurve, 32, 0.02, 6)), inkMat); headPivot.add(mouth);
+  const mouthCurve = new THREE.CatmullRomCurve3([[-0.13, -0.29], [-0.065, -0.36], [0, -0.3], [0.065, -0.36], [0.13, -0.29]].map(([x, y]) => new THREE.Vector3(x, y, 1.12 - Math.abs(x) * 0.18)));
+  const mouth = new THREE.Mesh(keep(new THREE.TubeGeometry(mouthCurve, 32, 0.016, 6)), inkMat); headPivot.add(mouth);
   // eyes (big, glossy, yellow-green) — they blink by squashing
   const eyeTex = keep(eyeTexture());
   const eyeMat = keep(new THREE.MeshStandardMaterial({ map: eyeTex, roughness: 0.15, metalness: 0, emissive: '#221722', emissiveIntensity: 0.15 }));
   const eyes = [-1, 1].map((s) => {
-    const e = new THREE.Mesh(sphere(0.25, 32), eyeMat);
-    e.scale.set(0.92, 1.1, 0.42);
-    e.position.set(s * 0.42, 0.08, 0.84);
-    e.rotation.y = s * 0.38; e.rotation.x = -0.05;
+    const e = new THREE.Mesh(sphere(0.27, 32), eyeMat);
+    e.scale.set(0.95, 1.12, 0.42);
+    e.position.set(s * 0.36, 0.0, 0.9);
+    e.rotation.y = s * 0.24; e.rotation.x = -0.05;
     // the map's front (u=0.25) faces +z after the default sphere layout; spin so the iris looks forward
     e.geometry = e.geometry.clone(); e.geometry.rotateY(-Math.PI / 2); keep(e.geometry);
     headPivot.add(e);
@@ -153,8 +152,8 @@ export function createClayCat({ scale = 0.25, quality = 'high' } = {}) {
   // blush
   const blushMat = keep(new THREE.MeshBasicMaterial({ map: keep(blushTexture()), transparent: true, depthWrite: false }));
   for (const s of [-1, 1]) {
-    const b = new THREE.Mesh(keep(new THREE.PlaneGeometry(0.34, 0.22)), blushMat);
-    b.position.set(s * 0.62, -0.2, 0.83); b.rotation.y = s * 0.62;
+    const b = new THREE.Mesh(keep(new THREE.PlaneGeometry(0.42, 0.26)), blushMat);
+    b.position.set(s * 0.58, -0.22, 0.86); b.rotation.y = s * 0.58;
     headPivot.add(b);
   }
   // ears: rounded cones, pink inside
@@ -169,10 +168,10 @@ export function createClayCat({ scale = 0.25, quality = 'high' } = {}) {
     return pivot;
   });
   // whiskers
-  const whiskerMat = keep(new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 }));
+  const whiskerMat = keep(new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6 }));
   const wPts = [];
-  for (const s of [-1, 1]) for (const k of [-1, 0, 1]) {
-    wPts.push(new THREE.Vector3(s * 0.38, -0.3 + k * 0.05, 1.0), new THREE.Vector3(s * 1.18, -0.24 + k * 0.13, 0.82));
+  for (const s of [-1, 1]) for (const k of [-0.5, 0.5]) {
+    wPts.push(new THREE.Vector3(s * 0.5, -0.3 + k * 0.05, 0.92), new THREE.Vector3(s * 1.15, -0.26 + k * 0.16, 0.66));
   }
   headPivot.add(new THREE.LineSegments(keep(new THREE.BufferGeometry().setFromPoints(wPts)), whiskerMat));
 
@@ -213,7 +212,7 @@ export function createClayCat({ scale = 0.25, quality = 'high' } = {}) {
     update(dt, t, reduced = false) {
       if (reduced) return;
       rig.scale.y = scale * (1 + Math.sin(t * 1.6) * 0.015);
-      headPivot.rotation.z = Math.sin(t * 0.6) * 0.06;
+      headPivot.rotation.z = 0.09 + Math.sin(t * 0.6) * 0.05;
       headPivot.rotation.y = Math.sin(t * 0.37) * 0.12;
       // blink
       let open = 1;

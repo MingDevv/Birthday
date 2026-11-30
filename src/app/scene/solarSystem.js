@@ -10,27 +10,29 @@ import { TEXTS } from '../../config/texts.js';
 
 const TEX = (f) => `${import.meta.env.BASE_URL}textures/planets/${f}`;
 
+const DEG = Math.PI / 180;
+/* `park`: where each planet stops once the tour starts, spaced so planets and labels never overlap. */
 export const SOLAR_PLANETS = {
   venus: {
     name: 'ดาวศุกร์', meaning: 'ดาวที่สว่างที่สุดบนฟ้า แต่ก็ยังสว่างสู้รอยยิ้มของเธอไม่ได้',
-    map: '2k_venus_atmosphere.jpg', base: '#e8c48f', atmo: '#ffd9a0', r: 0.25, orbit: 0.88, speed: 0.34
+    map: '2k_venus_atmosphere.jpg', base: '#e8c48f', atmo: '#ffd9a0', r: 0.25, orbit: 0.88, speed: 0.34, park: 215 * DEG
   },
   earth: {
     name: 'โลกกับดวงจันทร์', meaning: 'ดวงจันทร์ไม่เคยไปไหน คอยหมุนอยู่ข้างโลกเสมอ เหมือนชั้นที่รอฟังมุกเธอ',
-    map: '2k_earth_daymap.jpg', clouds: '1k_earth_clouds.jpg', base: '#4a7fd6', atmo: '#8cc4ff', r: 0.27, orbit: 1.24, speed: 0.27,
+    map: '2k_earth_daymap.jpg', clouds: '1k_earth_clouds.jpg', base: '#4a7fd6', atmo: '#8cc4ff', r: 0.27, orbit: 1.24, speed: 0.27, park: 345 * DEG,
     moon: { map: '1k_moon.jpg', r: 0.075, dist: 0.44, speed: 1.3 }
   },
   mars: {
     name: 'ดาวอังคาร', meaning: 'ต่อให้โคจรหนีไปไกลแค่ไหน สุดท้ายก็วนกลับมาเจอกันอยู่ดี',
-    map: '2k_mars.jpg', base: '#c8643c', atmo: '#ffae80', r: 0.21, orbit: 1.6, speed: 0.22
+    map: '2k_mars.jpg', base: '#c8643c', atmo: '#ffae80', r: 0.21, orbit: 1.6, speed: 0.22, park: 95 * DEG
   },
   jupiter: {
     name: 'ดาวพฤหัสบดี', meaning: 'ดาวที่ใจใหญ่ที่สุด คอยปกป้องดาวดวงอื่นเงียบๆ เหมือนที่เธอใส่ใจทุกคน',
-    map: '2k_jupiter.jpg', base: '#d9b38c', atmo: '#ffd8b0', r: 0.42, orbit: 2.04, speed: 0.15
+    map: '2k_jupiter.jpg', base: '#d9b38c', atmo: '#ffd8b0', r: 0.42, orbit: 2.04, speed: 0.15, park: 265 * DEG
   },
   saturn: {
     name: 'ดาวเสาร์', meaning: 'เจ้าของวงแหวนที่สวยที่สุด ขอให้ปีที่ 16 ของเธอสวยแบบนี้เลย',
-    map: '2k_saturn.jpg', ring: '2k_saturn_ring_alpha.png', base: '#e6cf98', atmo: '#ffe7b0', r: 0.33, orbit: 2.52, speed: 0.11
+    map: '2k_saturn.jpg', ring: '2k_saturn_ring_alpha.png', base: '#e6cf98', atmo: '#ffe7b0', r: 0.33, orbit: 2.52, speed: 0.11, park: 135 * DEG
   }
 };
 // names and meanings come from src/config/texts.js
@@ -66,6 +68,7 @@ void main() {
   vec3 L = normalize(mix(uHeartView - vViewPos, uKey, uFocus));
   float ndl = dot(vN, L);
   float lit = smoothstep(-0.12, 0.6, ndl);
+  lit = max(lit, 0.32 * (1.0 - uFocus));   // the night side facing you stays readable in the sky view
   vec3 atmo = srgbToLinear(uAtmo);
   vec3 col = albedo * (0.07 + 1.25 * lit) + albedo * atmo * 0.08;
   float fres = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
@@ -238,11 +241,20 @@ export function createSolarSystem({ tier = 'medium' } = {}) {
   }
 
   const tmp = new THREE.Vector3();
+  let parking = null;
   const upright = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.28, 0, 0));
   const pq = new THREE.Quaternion();
   return {
     object: root, tilt, heart, heartHolder, planets,
     byKey: (k) => planets.find((p) => p.key === k),
+    /** Glide every planet (forwards) to its parking angle and keep it there. Resolves when parked. */
+    park(duration = 2.4) {
+      const TAU = Math.PI * 2;
+      const from = planets.map((p) => p.pivot.rotation.y);
+      const to = planets.map((p, i) => p.def.park + Math.ceil((from[i] - p.def.park) / TAU - 1e-6) * TAU);
+      for (const p of planets) p.parked = true;
+      return new Promise((done) => { parking = { t: 0, duration: Math.max(0.001, duration), from, to, done }; });
+    },
     setOpacity(v) {
       heartU.uOpacity.value = v; halo.material.opacity = v; orbitMat.opacity = 0.45 * v;
     },
@@ -256,8 +268,14 @@ export function createSolarSystem({ tier = 'medium' } = {}) {
       // heart position in view space = light source for every planet
       heartHolder.getWorldPosition(tmp);
       heartView.copy(tmp).applyMatrix4(camera.matrixWorldInverse);
+      if (parking) {
+        parking.t += dt;
+        const k = Math.min(1, parking.t / parking.duration); const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        planets.forEach((p, i) => { p.pivot.rotation.y = parking.from[i] + (parking.to[i] - parking.from[i]) * e; });
+        if (k >= 1) { const d = parking.done; parking = null; d(); }
+      }
       for (const p of planets) {
-        if (!p.frozen) p.pivot.rotation.y += dt * p.def.speed;
+        if (!p.frozen && !p.parked) p.pivot.rotation.y += dt * p.def.speed;
         p.body.rotation.y += dt * 0.25;
         if (p.body.userData.clouds) p.body.userData.clouds.rotation.y += dt * 0.31;
         if (p.moon) p.moon.pivot.rotation.y += dt * p.moon.speed;

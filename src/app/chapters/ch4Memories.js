@@ -72,6 +72,7 @@ export function createChapter4() {
     async run(ctx) {
       ctxRef = ctx;
       const { stardust, backdrop, ui, cat, sfx, camera, renderer, loop, rng, scene } = ctx;
+      cat.setHomeDrop(0.6);                            // low, so its bubble never covers a planet
       if (!cat.visible) cat.enter();
       backdrop.setMood('sky', { duration: 1 });
       ensureTilt(ctx);
@@ -85,6 +86,9 @@ export function createChapter4() {
       const showPig = ctx.pigEnabled;
       const sky = ensurePlanetSky(ctx, layout);
       sky.fadeIn(); sky.showLabels(true);
+      sky.park(1.6);                                   // already parked when coming from chapter 3
+      const nextId = () => sky.entries.find((en) => !completed.includes(en.id))?.id ?? null;
+      let wrongSaidAt = -1e9;
       await stardust.morphTo(skyShape(stardust.count, rng, layout, { showPig, planets: true }), { duration: 1.5 });
 
       let picking = false;
@@ -111,15 +115,21 @@ export function createChapter4() {
         // 1. pick a planet (or the hidden pig)
         picking = true;
         onResize();
+        const target = nextId();
+        sky.setTarget(target);
         const pickedId = await new Promise((resolve) => {
           const off = onPointer(renderer.domElement, {
             down: (e) => {
-              let best = null; let bestD = Infinity;
+              let best = null; let bestD = Infinity; let wrong = false;
               for (const en of sky.entries) {
-                if (completed.includes(en.id)) continue;
                 const [sx, sy] = sky.screenPos(en.id);
                 const d = Math.hypot(e.clientX - sx, e.clientY - sy) / shortSide();
-                if (d < 0.15 && d < bestD) { best = en.id; bestD = d; }
+                if (en.id === target) { if (d < 0.2 && d < bestD) { best = en.id; bestD = d; } } else if (d < 0.1) wrong = true;
+              }
+              // only the planet with the pulsing ring counts; a tap on another one gets a gentle nudge
+              if (best == null && wrong) {
+                sky.nudge();
+                if (performance.now() - wrongSaidAt > 2500) { wrongSaidAt = performance.now(); cat.say(CAT_LINES.wrongPlanet, { ms: 2400 }); }
               }
               if (showPig && !completed.includes('pig')) {
                 const [sx, sy] = screenOfSky(layout.byId('pig').center);
@@ -132,6 +142,7 @@ export function createChapter4() {
           cleanups.push(off);
         });
         picking = false;
+        sky.setTarget(null);
         ui.hush();
         cat.leave();
         sfx.whoosh();
@@ -203,12 +214,13 @@ export function createChapter4() {
         cat.enter();
         const left = remaining();
         if (left > 0) {
-          const next = sky.entries.find((en) => !completed.includes(en.id));
+          sky.setTarget(nextId());
           cat.say(CAT_LINES.next.replace('{n}', String(left)), { ms: 0 });
-          cat.pointAt(sky.worldPos(next.id));
+          cat.home();
         }
       }
       ctx.completedConstellations = completed;
+      cat.setHomeDrop(0);
       cat.say(CAT_LINES.allDone, { ms: 2500 });
       sky.showLabels(false);
       sky.fadeOut();
@@ -216,6 +228,7 @@ export function createChapter4() {
     },
     dispose() {
       for (const c of cleanups.splice(0)) c();
+      ctxRef?.cat?.setHomeDrop(0);
       if (pig) { pig.object.parent?.remove(pig.object); pig.dispose(); pig = null; }
       ctxRef?.planetSky?.dispose();
     }

@@ -63,8 +63,10 @@ export function createChapter3() {
       cat.say(CAT_LINES.planets, { ms: 2800 });
       await wait(2800);
       cat.say(CAT_LINES.planets2, { ms: 2800 });
-      await wait(2800);
-      await cat.pointAt(planets.worldPos(1));
+      // the planets slide into their own spots and stay there (no more overlapping while you pick)
+      await Promise.all([planets.park(2.6), wait(2800)]);
+      planets.setTarget(planets.entries[0].id);
+      await cat.setHomeDrop(0.6);                     // sit lower so the speech bubble stays under the planets; the ring + tag point
       cat.say(CAT_LINES.start, { ms: 0 });
     },
     dispose() { for (const c of cleanups.splice(0)) c(); }
