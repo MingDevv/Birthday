@@ -20,7 +20,7 @@ function fakeChapters(log, disposed) {
 
 describe('flags', () => {
   it('parses chapter, gate, tier', () => {
-    expect(parseFlags('?ch=4&skipgate=1&tier=low')).toEqual({ ch: 4, skipGate: true, tier: 'low', fps: false, noMic: false, qa: false, demo: null });
+    expect(parseFlags('?ch=4&skipgate=1&tier=low')).toEqual({ ch: 4, skipGate: true, tier: 'low', fps: false, noMic: false, qa: false, nobloom: false, demo: null });
   });
   it('rejects out-of-range chapter', () => {
     expect(parseFlags('?ch=9').ch).toBe(null);

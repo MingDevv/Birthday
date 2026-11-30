@@ -3,6 +3,7 @@ import { computeLayout, skyShape, SKY_CAM_Z } from './skyLayout.js';
 import { createTilt } from '../scene/tilt.js';
 import { CAT_LINES } from '../content.js';
 import { wait, tweenValue } from './util.js';
+import { ensurePlanetSky } from './planetSky.js';
 
 /** Shared tilt (created once, lives until the end). */
 export function ensureTilt(ctx) {
@@ -36,7 +37,7 @@ export function createChapter3() {
       const rot0 = obj.rotation.y;
       const layout = computeLayout(camera);
       ctx.skyLayout = layout;
-      const morph = stardust.morphTo(skyShape(stardust.count, rng, layout, { showPig: ctx.pigEnabled }), { duration: 3, stagger: 0.5, swirl: 1.0 });
+      const morph = stardust.morphTo(skyShape(stardust.count, rng, layout, { showPig: ctx.pigEnabled, planets: true }), { duration: 3, stagger: 0.5, swirl: 1.0 });
       await tweenValue(loop, {
         from: 0, to: 1, duration: 3,
         onUpdate: (k) => {
@@ -47,6 +48,8 @@ export function createChapter3() {
       });
       await morph;
       obj.rotation.set(0, 0, 0); obj.position.set(0, 0, 0); obj.scale.setScalar(1);
+      const planets = ensurePlanetSky(ctx, layout);
+      planets.fadeIn();
 
       // gentle parallax of the star layer
       ensureTilt(ctx);
@@ -56,6 +59,9 @@ export function createChapter3() {
       await wait(2600);
       cat.say(CAT_LINES.tilt, { ms: 3000 });
       await wait(2200);
+      planets.showLabels(true);
+      cat.say(CAT_LINES.planets, { ms: 3000 });
+      await wait(3000);
       await cat.pointAt(layout.byId(1).center);
       cat.say(CAT_LINES.start, { ms: 0 });
     },

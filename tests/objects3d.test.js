@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { makeRng } from '../src/app/stardust/rng.js';
 import { OBJECT_BUILDERS, OBJECT_TEXT, buildObject } from '../src/app/stardust/objects3d.js';
-import { MEMORY_OBJECTS, PIG_OBJECT, MEMORIES } from '../src/app/content.js';
+import { MEMORY_PLANETS, PIG_OBJECT, MEMORIES } from '../src/app/content.js';
+import { PLANETS } from '../src/app/scene/planets.js';
 
 const N = 6000;
 // stand-in for rasterised text: a filled 2D block
@@ -26,8 +27,8 @@ describe('3D memory objects', () => {
   it('text objects still build without text (no hang)', () => {
     for (const name of Object.keys(OBJECT_TEXT)) expect(buildObject(name, 500, makeRng(2), null).sizes[499]).toBeGreaterThan(0);
   });
-  it('every memory maps to a real object', () => {
-    for (const m of MEMORIES) expect(OBJECT_BUILDERS[MEMORY_OBJECTS[m.id]]).toBeTypeOf('function');
+  it('every memory maps to a real planet with a name and meaning', () => {
+    for (const m of MEMORIES) { const p = PLANETS[MEMORY_PLANETS[m.id]]; expect(p.name.length).toBeGreaterThan(2); expect(p.meaning.length).toBeGreaterThan(5); }
     expect(OBJECT_BUILDERS[PIG_OBJECT]).toBeTypeOf('function');
   });
 });

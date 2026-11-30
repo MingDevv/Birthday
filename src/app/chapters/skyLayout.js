@@ -27,7 +27,7 @@ export function computeLayout(camera) {
  * Sky made of stardust: dim background, bright trace stars per constellation,
  * finished constellations as soft lines, and optionally one focused drawing.
  */
-export function skyShape(n, rng, layout, { completed = [], focus = null, showPig = true } = {}) {
+export function skyShape(n, rng, layout, { completed = [], focus = null, showPig = true, planets = false } = {}) {
   const s = { positions: new Float32Array(n * 3), colors: new Float32Array(n * 3), sizes: new Float32Array(n), tags: new Uint8Array(n) };
   const put = (i, v, c, size) => { s.positions.set([v.x, v.y, v.z], i * 3); s.colors.set(c, i * 3); s.sizes[i] = size; };
   const items = layout.items.filter((it) => showPig || it.c.id !== 'pig');
@@ -36,8 +36,10 @@ export function skyShape(n, rng, layout, { completed = [], focus = null, showPig
 
   const nFocus = focusItem ? Math.floor(n * 0.34) : 0;
   const nLines = done.length ? Math.floor(n * 0.05 * done.length) : 0;
-  const nStars = Math.floor(n * 0.12);
-  const totalStars = items.reduce((a, it) => a + it.stars.length, 0);
+  // with planets, the memory spots hold 3D planets, so only the hidden pig keeps star points
+  const starItems = planets ? items.filter((it) => it.c.id === 'pig') : items;
+  const totalStars = starItems.reduce((a, it) => a + it.stars.length, 0);
+  const nStars = totalStars ? Math.floor(n * (planets ? 0.02 : 0.12)) : 0;
   let i = 0;
 
   const segPoint = (lines, it) => {
@@ -57,8 +59,8 @@ export function skyShape(n, rng, layout, { completed = [], focus = null, showPig
     put(i, segPoint(it.c.drawing, it), [PINK[0] * 0.75, PINK[1] * 0.7, PINK[2] * 0.8], 0.6 + rng() * 0.4);
   }
   for (let k = 0; k < nStars; k++, i++) {
-    let r = (k / nStars) * totalStars; let it = items[0]; let si = 0;
-    for (const cand of items) { if (r < cand.stars.length) { it = cand; si = Math.floor(r); break; } r -= cand.stars.length; }
+    let r = (k / nStars) * totalStars; let it = starItems[0]; let si = 0;
+    for (const cand of starItems) { if (r < cand.stars.length) { it = cand; si = Math.floor(r); break; } r -= cand.stars.length; }
     const isPig = it.c.id === 'pig';
     if (!isPig) {
       // memory star: one big glowing star with a soft four-point flare; pink once visited

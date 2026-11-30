@@ -116,3 +116,13 @@
 
 .panel.cert img { pointer-events: auto; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
 .panel.save-tip { top: auto; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 13px; opacity: .7; }
+
+/* memory planets */
+.planet-label { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  opacity: 0; transition: opacity .5s; white-space: nowrap; text-shadow: 0 0 10px rgba(255, 170, 220, .9), 0 1px 4px rgba(18, 10, 46, .9); }
+.planet-label.on { opacity: .95; }
+.planet-label b { font-weight: 700; font-size: 13px; }
+.planet-label.visited b::after { content: ' ✓'; color: #ffb8dc; }
+.panel.planet-tag { top: calc(16px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; flex-direction: column; gap: 2px; width: min(88vw, 420px); }
+.panel.planet-tag b { font-size: 19px; font-weight: 700; color: #ffe3f0; text-shadow: 0 0 16px var(--glow); }
+.panel.planet-tag span { font-size: 14px; opacity: .88; }

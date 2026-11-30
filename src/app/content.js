@@ -10,11 +10,12 @@ export const PIG_TEXT = 'หาเจอจนได้นะ กลุ่มด
 export const PIG_CONSTELLATION_ENABLED = true;
 
 /**
- * Which 3D sculpture each memory star turns into — swap freely when the stories change.
- * Choices: 'pig' หัวหมูยิ้ม · 'mic' ไมค์ + 555 · 'school' ตึกโรงเรียน + รอยเท้าเดินหนี
- *          'cozy' หมอนม่วง + ผีจิ๋ว + π · 'sixteen' เลข 16 + มงกุฎดาว
+ * Which 3D planet each memory becomes — swap freely when the stories change.
+ * Choices (name · meaning live in src/app/scene/planets.js):
+ *   'smile' ดาวยิ้มละไม · 'laugh' ดาวเสียงหัวเราะ · 'twin' ดาวคู่โคจร · 'dream' ดาวม่วงนักฝัน · 'wish' ดาวพร 16 ประการ
  */
-export const MEMORY_OBJECTS = { 1: 'pig', 2: 'mic', 3: 'school', 4: 'cozy', 5: 'sixteen' };
+export const MEMORY_PLANETS = { 1: 'smile', 2: 'laugh', 3: 'twin', 4: 'dream', 5: 'wish' };
+/** The hidden pig constellation still turns into a stardust pig head. */
 export const PIG_OBJECT = 'pig';
 
 /** One-line cat guide copy (≤ 40 chars). */
@@ -26,8 +27,9 @@ export const CAT_LINES = {
   warp: 'กดค้างไว้ เดี๋ยวพาไปเอง',
   arrive: 'ถึงแล้ว นี่คือท้องฟ้าของเธอ',
   tilt: 'แตะชั้นทีนึง แล้วลองเอียงมือถือดู',
-  start: 'แตะดาวดวงนี้ก่อนนะ',
-  trace: 'แตะดาวที่กะพริบดูสิ',
+  start: 'แตะดาวเคราะห์ดวงนี้ก่อนนะ',
+  trace: 'แตะดาวเคราะห์ดวงไหนก็ได้เลย',
+  planets: 'ดาวเคราะห์ 5 ดวงนี้ เก็บความทรงจำไว้',
   spin: 'ลากนิ้วหมุนดูได้นะ',
   idle: 'ดวงต่อไปอยู่ตรงนี้',
   next: 'เหลืออีก {n} ดวงนะ',
