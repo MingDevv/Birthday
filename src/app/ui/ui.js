@@ -31,7 +31,23 @@ export function createUi(root) {
     },
     hush() { bubble.classList.remove('on'); },
     /** Move the bubble near a screen point (the cat). */
-    anchorBubble(x, y) { bubble.style.left = `${x}px`; bubble.style.top = `${y}px`; },
+    /** Keep the bubble above a screen point (the cat's head), its tail pointing at it. */
+    anchorBubble(x, y) {
+      const half = Math.min(bubble.offsetWidth || 200, innerWidth - 24) / 2;
+      const cx = Math.max(12 + half, Math.min(innerWidth - 12 - half, x));
+      bubble.style.left = `${cx}px`; bubble.style.top = `${Math.max(70, y)}px`;
+      bubble.style.setProperty('--tail', `${Math.max(22, Math.min(half * 2 - 22, x - (cx - half)))}px`);
+    },
+    /** "บทที่ n/7 · name" pill at the top for a few seconds. */
+    chapterChip(n, total, name) {
+      const chip = el('div', 'chapter-chip');
+      chip.innerHTML = '<b></b><span></span>';
+      chip.querySelector('b').textContent = `บทที่ ${n}/${total}`;
+      chip.querySelector('span').textContent = name;
+      layer.append(chip);
+      requestAnimationFrame(() => requestAnimationFrame(() => chip.classList.add('on')));
+      setTimeout(() => { chip.classList.remove('on'); setTimeout(() => chip.remove(), 600); }, 3400);
+    },
 
     /** Press-and-hold control with a progress ring. */
     hold({ label, duration = 1.5, onProgress = () => {}, onDone = () => {}, onPress = () => {}, onRelease = () => {}, className = '' }) {

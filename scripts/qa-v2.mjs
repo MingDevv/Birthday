@@ -123,7 +123,7 @@ const SCENES = {
     await delay(1200);
     const pts = await p.evaluate(() => [1, 2, 3, 4, 5].map((id) => window.__qa.ctx.qa.clusterScreenPos(id)));
     const inside = pts.every(([x, y]) => x > 0 && x < 390 && y > 0 && y < 844);
-    check('rotate landscape→portrait in ch4: all 5 memory stars on screen', inside, JSON.stringify(pts.map(([x, y]) => [Math.round(x), Math.round(y)])));
+    check('rotate landscape→portrait in ch4: all 5 planets on screen', inside, JSON.stringify(pts.map(([x, y]) => [Math.round(x), Math.round(y)])));
     await p.close();
   },
   async fps(browser) {
@@ -150,8 +150,8 @@ const SCENES = {
       await delay(1500);
       await p.mouse.click(10, 10); // finish the writing
       await delay(2600);
-      const inScene = await p.evaluate(() => !!window.__qa.ctx.qa.sculpture.object.parent);
-      check(`ch4 ${vp}: 3D memory object built`, inScene);
+      const focused = await p.evaluate(() => !!window.__qa.ctx.planetSky?.byId(1)?.focused);
+      check(`ch4 ${vp}: planet 1 brought to the front`, focused);
       const text = await p.textContent('.panel.memory').catch(() => '');
       check(`ch4 ${vp}: memory 1 text visible`, text.includes('แพ้รอยยิ้มไอ่หมู'), text.slice(0, 40));
       await p.screenshot({ path: path.join(out, `ch4-memory1-${vp}.png`) });

@@ -1,11 +1,12 @@
 /** Runs chapters in order; a goTo while busy returns the in-flight run. */
-export function createDirector({ chapters, ctx }) {
+export function createDirector({ chapters, ctx, onChapter = () => {} }) {
   let current = 0;
   let running = null;
 
   async function runFrom(n) {
     for (const chapter of chapters.filter((c) => c.id >= n).sort((a, b) => a.id - b.id)) {
       current = chapter.id;
+      try { onChapter(chapter.id, chapters.length); } catch { /* cosmetic only */ }
       try {
         await chapter.run(ctx);
       } catch (err) {

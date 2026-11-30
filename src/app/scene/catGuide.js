@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createCuteCat } from '../../scene/cuteCat.js';
+import { createClayCat } from './clayCat.js';
 import { createTapCounter } from '../logic/taps.js';
 import { CAT_LINES } from '../content.js';
 
@@ -21,7 +21,8 @@ void main() {
   gl_FragColor = vec4(rim * (0.3 + f) + spec, a);
 }`;
 
-const CAT_SCALE = 0.04;
+const CAT_SCALE = 0.33;           // clay cat head radius ≈ 1.18 × this
+const HELMET_R = 0.5;
 const DEPTH = 6;
 
 /**
@@ -29,21 +30,20 @@ const DEPTH = 6;
  * Chapters call: enter(), leave(), pointAt(worldPos), home(), hit(ndc), say(text).
  */
 export function createCatGuide({ tier, ui, sfx, camera }) {
-  const cat = createCuteCat({ quality: tier === 'low' ? 'low' : 'high' });
+  const cat = createClayCat({ scale: CAT_SCALE, quality: tier === 'low' ? 'low' : 'high' });
   const root = new THREE.Group();          // camera-space anchor (position animates)
   const body = new THREE.Group();          // float + flip
   root.add(body);
   body.add(cat.group);
-  cat.group.scale.setScalar(CAT_SCALE);
-  cat.group.rotation.y = 0.35;
+  cat.group.rotation.y = 0.28;
 
   const helmetU = { uOpacity: { value: 1 } };
   const helmet = new THREE.Mesh(
-    new THREE.SphereGeometry(9.2 * CAT_SCALE, 40, 28),
+    new THREE.SphereGeometry(HELMET_R, 40, 28),
     new THREE.ShaderMaterial({ vertexShader: helmetVert, fragmentShader: helmetFrag, uniforms: helmetU, transparent: true, depthWrite: false })
   );
   helmet.renderOrder = 5;
-  const helmetHome = new THREE.Vector3(0, 2.6 * CAT_SCALE, 1.4 * CAT_SCALE);
+  const helmetHome = new THREE.Vector3(0.02, 0.09, 0.04);
   helmet.position.copy(helmetHome);
   body.add(helmet);
   root.visible = false;
@@ -52,6 +52,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
 
   const pos = new THREE.Vector3(); const target = new THREE.Vector3();
   let homeSpot = new THREE.Vector3();
+  let homeDrop = 0;
   let move = null; let flip = null; let helmetOff = null;
   const taps = createTapCounter({ n: 5, windowMs: 2500 });
   const tmp = new THREE.Vector3();
@@ -62,7 +63,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
   }
   function computeHome() {
     const { w, h } = visibleHalf();
-    homeSpot = new THREE.Vector3(-w + 0.72, -h + 1.75, -DEPTH);
+    homeSpot = new THREE.Vector3(-w + 0.85, -h + 1.95 - homeDrop, -DEPTH);
     return homeSpot;
   }
   function glide(to, duration = 1.2) {
@@ -89,6 +90,8 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
       ui.hush();
     },
     home() { return glide(computeHome(), 1.0); },
+    /** Sit lower than usual (e.g. under the passcode keypad); 0 restores. */
+    setHomeDrop(v) { homeDrop = v; return root.visible ? glide(computeHome(), 0.8) : Promise.resolve(); },
     /** Glide beside a world-space point so the cat "shows" it. */
     pointAt(worldPos) {
       camera.updateMatrixWorld();
@@ -106,7 +109,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
       if (!root.visible) return false;
       camera.updateMatrixWorld();
       tmp.copy(root.position).applyMatrix4(camera.matrixWorld).project(camera);
-      const r = 0.55 / DEPTH / Math.tan((camera.fov * Math.PI) / 360);
+      const r = 0.7 / DEPTH / Math.tan((camera.fov * Math.PI) / 360);
       const dx = (ndcX - tmp.x) * camera.aspect; const dy = ndcY - tmp.y;
       const isHit = Math.hypot(dx, dy) < r;
       if (isHit && taps.tap() && !flip) {
@@ -149,7 +152,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
       }
       if (root.visible) {
         const [sx, sy] = toScreen(root.position.clone().add(new THREE.Vector3(0, 0.62, 0)));
-        ui.anchorBubble(Math.max(120, Math.min(innerWidth - 120, sx + 40)), Math.max(16, sy - 72));
+        ui.anchorBubble(sx, sy - 8);
       }
     },
     onResize() { if (!move && root.visible) { computeHome(); pos.copy(homeSpot); } }

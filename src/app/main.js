@@ -25,7 +25,7 @@ import { createChapter4 } from './chapters/ch4Memories.js';
 import { createChapter5 } from './chapters/ch5Supernova.js';
 import { createChapter6 } from './chapters/ch6Cake.js';
 import { createChapter7 } from './chapters/ch7Ending.js';
-import { createReplayMenu, shouldShowReplay } from './ending/replayMenu.js';
+import { createReplayMenu, shouldShowReplay, CHAPTER_NAMES } from './ending/replayMenu.js';
 
 const TIER_COUNTS = { low: 25000, medium: 50000, high: 100000, ultra: 100000 };
 
@@ -80,7 +80,11 @@ async function boot() {
   loop.start();
 
   const chapters = await loadChapters(ctx);
-  const director = createDirector({ chapters, ctx });
+  const director = createDirector({
+    chapters, ctx,
+    // chapter 1 shows its own chip once the passcode is done
+    onChapter: (n, total) => { if (n > 1) ctx.ui?.chapterChip(n, total, CHAPTER_NAMES[n - 1]); }
+  });
   ctx.director = director;
   window.__director = flags.qa ? director : undefined;
   await setupCtx(ctx);

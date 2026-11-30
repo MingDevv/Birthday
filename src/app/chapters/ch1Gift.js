@@ -58,16 +58,21 @@ export function createChapter1() {
       if (!progress.unlocked && !flags.skipGate) {
         stardust.uniforms.uOpacity.value = 0.4;
         stardust.morphTo(scatter(n, rng, 3.2), { duration: 2 });
+        cat.setHomeDrop(0.75);
         await keypad(ctx);
+        cat.setHomeDrop(0);
         progress.setUnlocked();
         ui.hush();
         tweenValue(loop, { from: 0.4, to: 1, duration: 1.2, onUpdate: (v) => { stardust.uniforms.uOpacity.value = v; } });
       }
 
+      ui.chapterChip(1, 7, 'แกะกล่องของขวัญ');
+      cat.say(CAT_LINES.hello, { ms: 0 });
       // the gift appears
       await stardust.morphTo(giftBox(n, rng, { lid: 0 }), { duration: 2.2, stagger: 0.5, swirl: 0.8 });
       const spin = loop.onFrame((dt, t) => { obj.rotation.y = 0.6 + Math.sin(t * 0.5) * 0.18; obj.position.y = 0.35 + Math.sin(t * 1.1) * 0.04; });
       cleanups.push(spin);
+      await wait(1200);
       cat.say(CAT_LINES.ribbon, { ms: 0 });
       const bow = new THREE.Vector3(0, 0.42, 0).applyMatrix4(obj.matrixWorld);
       const [hx, hy] = toScreen(camera, bow);
