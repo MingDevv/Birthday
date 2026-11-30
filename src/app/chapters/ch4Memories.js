@@ -157,23 +157,11 @@ export function createChapter4() {
             scene.remove(pig.object);
           };
         } else {
-          // a planet glides from its place in the sky to the front and grows
-          const en = sky.byId(pickedId);
-          en.focused = true; en.dim = false; en.planet.setGlow(1);
-          const g = en.planet.group;
-          const place = focusPlace(camera, en.planet.extent);
-          const fromPos = g.position.clone(); const fromScale = g.scale.x;
-          await tweenValue(loop, { from: 0, to: 1, duration: 1.3, ease, onUpdate: (k) => { g.position.lerpVectors(fromPos, place.pos, k); g.scale.setScalar(fromScale + (place.scale - fromScale) * k); } });
-          spinner = en.planet.spinner;
-          bringBack = async () => {
-            const p0 = g.position.clone(); const s0 = g.scale.x;
-            await tweenValue(loop, { from: 0, to: 1, duration: 1.2, ease, onUpdate: (k) => {
-              g.position.lerpVectors(p0, en.home.clone().add(stardust.object.position), k); g.scale.setScalar(s0 + (en.homeScale - s0) * k);
-              spinner.rotation.y *= 0.9; spinner.rotation.x *= 0.9;
-            } });
-            spinner.rotation.set(0, 0, 0);
-            en.focused = false; en.visited = true;
-          };
+          // a planet leaves its orbit, flies to the front and grows
+          const place = focusPlace(camera, sky.extentOf(pickedId));
+          await sky.focus(pickedId, place);
+          spinner = sky.byId(pickedId).p.spinner;
+          bringBack = () => sky.unfocus(pickedId);
         }
         sfx.chime();
         const spin = dragSpin(ctx, spinner, { restX: isPig ? 0.1 : 0.12 });
@@ -185,8 +173,8 @@ export function createChapter4() {
           const en = sky.byId(pickedId);
           tag = ui.panel('planet-tag');
           tag.innerHTML = '<b></b><span></span>';
-          tag.querySelector('b').textContent = `✦ ${en.planet.def.name}`;
-          tag.querySelector('span').textContent = en.planet.def.meaning;
+          tag.querySelector('b').textContent = `✦ ${en.p.def.name}`;
+          tag.querySelector('span').textContent = en.p.def.meaning;
         }
         await wait(isPig ? 900 : 200);
         const panel = ui.panel('memory');
@@ -217,7 +205,7 @@ export function createChapter4() {
         if (left > 0) {
           const next = sky.entries.find((en) => !completed.includes(en.id));
           cat.say(CAT_LINES.next.replace('{n}', String(left)), { ms: 0 });
-          cat.pointAt(next.planet.group.position);
+          cat.pointAt(sky.worldPos(next.id));
         }
       }
       ctx.completedConstellations = completed;

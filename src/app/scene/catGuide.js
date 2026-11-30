@@ -21,8 +21,8 @@ void main() {
   gl_FragColor = vec4(rim * (0.3 + f) + spec, a);
 }`;
 
-const CAT_SCALE = 0.33;           // clay cat head radius ≈ 1.18 × this
-const HELMET_R = 0.5;
+const CAT_SCALE = 0.25;           // clay cat head radius ≈ 1.18 × this
+const HELMET_R = 0.38;
 const DEPTH = 6;
 
 /**
@@ -43,7 +43,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
     new THREE.ShaderMaterial({ vertexShader: helmetVert, fragmentShader: helmetFrag, uniforms: helmetU, transparent: true, depthWrite: false })
   );
   helmet.renderOrder = 5;
-  const helmetHome = new THREE.Vector3(0.02, 0.09, 0.04);
+  const helmetHome = new THREE.Vector3(0.015, 0.07, 0.03);
   helmet.position.copy(helmetHome);
   body.add(helmet);
   root.visible = false;
@@ -53,6 +53,8 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
   const pos = new THREE.Vector3(); const target = new THREE.Vector3();
   let homeSpot = new THREE.Vector3();
   let homeDrop = 0;
+  let peeking = false; let idleT = 0;
+  const peekSpot = () => computeHome().clone().add(new THREE.Vector3(-0.28, -0.82, 0));
   let move = null; let flip = null; let helmetOff = null;
   const taps = createTapCounter({ n: 5, windowMs: 2500 });
   const tmp = new THREE.Vector3();
@@ -63,7 +65,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
   }
   function computeHome() {
     const { w, h } = visibleHalf();
-    homeSpot = new THREE.Vector3(-w + 0.85, -h + 1.95 - homeDrop, -DEPTH);
+    homeSpot = new THREE.Vector3(-w + 0.66, -h + 1.55 - homeDrop, -DEPTH);
     return homeSpot;
   }
   function glide(to, duration = 1.2) {
@@ -78,7 +80,7 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
     object: root,
     get visible() { return root.visible; },
     async enter() {
-      computeHome();
+      computeHome(); peeking = false; idleT = 0;
       root.visible = true;
       pos.copy(homeSpot).add(new THREE.Vector3(0, -2.5, 0));
       root.position.copy(pos);
@@ -103,15 +105,16 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
       spot.y = Math.max(-h + 0.6, Math.min(h - 1.2, spot.y));
       return glide(spot, 1.1);
     },
-    say(text, opts) { ui.say(text, opts); },
+    say(text, opts) { idleT = 0; ui.say(text, opts); },
     /** Screen hit test (NDC); counts taps for the easter egg. */
     hit(ndcX, ndcY) {
       if (!root.visible) return false;
       camera.updateMatrixWorld();
       tmp.copy(root.position).applyMatrix4(camera.matrixWorld).project(camera);
-      const r = 0.7 / DEPTH / Math.tan((camera.fov * Math.PI) / 360);
+      const r = 0.55 / DEPTH / Math.tan((camera.fov * Math.PI) / 360);
       const dx = (ndcX - tmp.x) * camera.aspect; const dy = ndcY - tmp.y;
       const isHit = Math.hypot(dx, dy) < r;
+      if (isHit && peeking) { peeking = false; idleT = -2; glide(computeHome(), 0.6); }
       if (isHit && taps.tap() && !flip) {
         flip = { t: 0 };
         sfx.meow();
@@ -127,6 +130,13 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
         const k = Math.min(1, move.t / move.duration); const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         pos.lerpVectors(move.from, move.to, e);
         if (k >= 1) { const r = move.resolve; move = null; r(); }
+      }
+      // shy guide: after talking it slips half out of view in the corner, and pops back out to talk
+      if (root.visible && !move) {
+        if (ui.talking) {
+          idleT = 0;
+          if (peeking) { peeking = false; glide(computeHome(), 0.6); }
+        } else if (!peeking && (idleT += dt) > 2.2) { peeking = true; glide(peekSpot(), 0.9); }
       }
       root.position.copy(pos);
       body.position.y = Math.sin(t * 1.3) * 0.05;
@@ -151,10 +161,10 @@ export function createCatGuide({ tier, ui, sfx, camera }) {
         } else { helmet.position.copy(helmetHome); helmet.rotation.z = 0; helmetOff = null; }
       }
       if (root.visible) {
-        const [sx, sy] = toScreen(root.position.clone().add(new THREE.Vector3(0, 0.62, 0)));
+        const [sx, sy] = toScreen(root.position.clone().add(new THREE.Vector3(0, 0.48, 0)));
         ui.anchorBubble(sx, sy - 8);
       }
     },
-    onResize() { if (!move && root.visible) { computeHome(); pos.copy(homeSpot); } }
+    onResize() { if (!move && root.visible) { pos.copy(peeking ? peekSpot() : computeHome()); } }
   };
 }

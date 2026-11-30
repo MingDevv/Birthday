@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { makeRng } from '../src/app/stardust/rng.js';
 import { OBJECT_BUILDERS, OBJECT_TEXT, buildObject } from '../src/app/stardust/objects3d.js';
 import { MEMORY_PLANETS, PIG_OBJECT, MEMORIES } from '../src/app/content.js';
-import { PLANETS } from '../src/app/scene/planets.js';
+import { SOLAR_PLANETS as PLANETS } from '../src/app/scene/solarSystem.js';
 
 const N = 6000;
 // stand-in for rasterised text: a filled 2D block

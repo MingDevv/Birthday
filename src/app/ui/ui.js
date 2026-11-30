@@ -30,6 +30,7 @@ export function createUi(root) {
       if (ms > 0) bubbleTimer = setTimeout(() => bubble.classList.remove('on'), ms);
     },
     hush() { bubble.classList.remove('on'); },
+    get talking() { return bubble.classList.contains('on'); },
     /** Move the bubble near a screen point (the cat). */
     /** Keep the bubble above a screen point (the cat's head), its tail pointing at it. */
     anchorBubble(x, y) {

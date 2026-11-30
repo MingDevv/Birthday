@@ -10,18 +10,18 @@ export const PIG_TEXT = 'หาเจอจนได้นะ กลุ่มด
 export const PIG_CONSTELLATION_ENABLED = true;
 
 /**
- * Which 3D planet each memory becomes — swap freely when the stories change.
- * Choices (name · meaning live in src/app/scene/planets.js):
- *   'smile' ดาวยิ้มละไม · 'laugh' ดาวเสียงหัวเราะ · 'twin' ดาวคู่โคจร · 'dream' ดาวม่วงนักฝัน · 'wish' ดาวพร 16 ประการ
+ * Which planet of the solar system each memory lives on — swap freely when the stories change.
+ * Choices (name · meaning live in src/app/scene/solarSystem.js): 'venus' · 'earth' · 'mars' · 'jupiter' · 'saturn'
  */
-export const MEMORY_PLANETS = { 1: 'smile', 2: 'laugh', 3: 'twin', 4: 'dream', 5: 'wish' };
+export const MEMORY_PLANETS = { 1: 'venus', 2: 'earth', 3: 'mars', 4: 'jupiter', 5: 'saturn' };
 /** The hidden pig constellation still turns into a stardust pig head. */
 export const PIG_OBJECT = 'pig';
 
 /** One-line cat guide copy (≤ 40 chars). */
 export const CAT_LINES = {
   passcode: 'ใส่รหัสลับก่อนนะ ดูในการ์ดเลย',
-  hello: 'เมี้ยว! ชั้นจะพาเที่ยวจักรวาลของเธอเอง',
+  hello: 'เมี้ยว! ชั้นชื่อเจ้าหมูน้อยย',
+  hello2: 'จะพาเที่ยวจักรวาลของเธอเองนะ',
   wrong: 'ยังไม่ใช่น้า ลองอีกที',
   hint: 'ใบ้ให้: วันเกิดคนให้ของขวัญ (วว/ดด/ปป)',
   ribbon: 'ใช้นิ้วลากริบบิ้นเพื่อแกะกล่องเลย',
@@ -30,7 +30,8 @@ export const CAT_LINES = {
   tilt: 'แตะชั้นทีนึง แล้วลองเอียงมือถือดู',
   start: 'แตะดาวเคราะห์ดวงนี้ก่อนนะ',
   trace: 'แตะดาวเคราะห์ดวงไหนก็ได้เลย',
-  planets: 'ดาวเคราะห์ 5 ดวงนี้ เก็บความทรงจำไว้',
+  planets: 'ระบบสุริยะนี้ มีหัวใจเป็นดวงอาทิตย์',
+  planets2: 'ดาวแต่ละดวงเก็บความทรงจำไว้หนึ่งเรื่อง',
   spin: 'ลากนิ้วหมุนดูได้นะ',
   idle: 'ดวงต่อไปอยู่ตรงนี้',
   next: 'เหลืออีก {n} ดวงนะ',

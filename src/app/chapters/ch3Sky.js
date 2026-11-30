@@ -60,9 +60,11 @@ export function createChapter3() {
       cat.say(CAT_LINES.tilt, { ms: 3000 });
       await wait(2200);
       planets.showLabels(true);
-      cat.say(CAT_LINES.planets, { ms: 3000 });
-      await wait(3000);
-      await cat.pointAt(layout.byId(1).center);
+      cat.say(CAT_LINES.planets, { ms: 2800 });
+      await wait(2800);
+      cat.say(CAT_LINES.planets2, { ms: 2800 });
+      await wait(2800);
+      await cat.pointAt(planets.worldPos(1));
       cat.say(CAT_LINES.start, { ms: 0 });
     },
     dispose() { for (const c of cleanups.splice(0)) c(); }

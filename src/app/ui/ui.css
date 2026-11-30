@@ -8,7 +8,7 @@
   background: rgba(255, 240, 248, .96); color: #3a1f6b; font-weight: 600; font-size: 16.5px;
   box-shadow: 0 8px 28px rgba(255, 156, 207, .4); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none;
 }
-.cat-bubble::before { content: 'แมวไกด์'; display: block; font-size: 11.5px; font-weight: 700; color: #d9589b; letter-spacing: .02em; margin-bottom: 1px; }
+.cat-bubble::before { content: 'เจ้าหมูน้อยย'; display: block; font-size: 11.5px; font-weight: 700; color: #d9589b; letter-spacing: .02em; margin-bottom: 1px; }
 .cat-bubble::after { content: ''; position: absolute; left: var(--tail, 30px); bottom: -9px; width: 18px; height: 18px; margin-left: -9px;
   background: inherit; border-radius: 0 0 6px 0; transform: rotate(45deg); }
 .cat-bubble.on { opacity: 1; transform: translate(-50%, -100%); }
