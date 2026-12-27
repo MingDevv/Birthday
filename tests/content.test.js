@@ -27,7 +27,7 @@ describe('content', () => {
     expect(PIG_CONSTELLATION_ENABLED).toBe(true);
   });
   it('star name', () => {
-    expect(PLANET.planetName).toBe('ดาวลูกหมู-001');
+    expect(PLANET.planetName).toBe('ดาวของเธอ-001');
   });
   it('cat lines are one short line', () => {
     expect(Object.keys(CAT_LINES).length).toBeGreaterThan(5);

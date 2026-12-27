@@ -9,7 +9,7 @@ import { wait, nextTap, tweenValue } from './util.js';
 /*
  * The climax: every star collapses into one tiny point, it throbs faster and faster,
  * then a white blast with shockwaves and fireworks — and a crisp new star is born,
- * its name circling it: ดาวลูกหมู-001, named after her.
+ * its name circling it: PLANET.planetName, chosen for her.
  */
 export function createChapter5() {
   const cleanups = [];

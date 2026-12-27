@@ -3,7 +3,7 @@ import { gauss } from '../stardust/rng.js';
 import { wait, tweenValue, onPointer } from '../chapters/util.js';
 
 /*
- * The finale: a meteor shower whose stardust lands as "ข้าวหอม" and a golden "16",
+ * The finale: a meteor shower whose stardust lands as her word and a golden "16",
  * then fireworks, the birthday wish, and the cat waving goodbye.
  * After it ends, every tap launches another firework.
  */
@@ -18,8 +18,8 @@ async function textPts(text, n, rng) {
   return pointsFromAlphaMask(r.alpha, r.w, r.h, n, rng);
 }
 
-/** "ข้าวหอม" over a golden "16", with a halo of sparkles. Local units, ~[-1.1, 1.1]. */
-export async function nameShape(n, rng, name = 'ข้าวหอม') {
+/** A word (the recipient's name) over a golden "16", with a halo of sparkles. Local units, ~[-1.1, 1.1]. */
+export async function nameShape(n, rng, name = 'เธอ') {
   const s = { positions: new Float32Array(n * 3), colors: new Float32Array(n * 3), sizes: new Float32Array(n), tags: new Uint8Array(n) };
   const nName = Math.floor(n * 0.55); const nAge = Math.floor(n * 0.3);
   const a = await textPts(name, nName, rng); const b = await textPts('16', nAge, rng);
@@ -91,7 +91,7 @@ function meteorOverlay(ctx, seconds = 3.6) {
   });
 }
 
-export async function playFinale(ctx, { wish, signature, bye, name = 'ข้าวหอม' }) {
+export async function playFinale(ctx, { wish, signature, bye, name = 'เธอ' }) {
   const { stardust, backdrop, ui, cat, sfx, loop, rng, renderer, fx } = ctx;
   const obj = stardust.object;
   backdrop.setMood('space', { duration: 1.6 });

@@ -20,11 +20,11 @@ describe('write', () => {
   });
   it('completes on tap', async () => {
     const el = document.createElement('div'); root.append(el);
-    const p = ui.write(el, ['สุขสันต์วันเกิด', 'ข้าวหอม'], { cps: 1 });
+    const p = ui.write(el, ['สุขสันต์วันเกิด', 'เธอ'], { cps: 1 });
     press(document.body, 'pointerdown');
     await p;
     expect([...el.querySelectorAll('.g')].every((g) => g.classList.contains('on'))).toBe(true);
-    expect(el.textContent).toContain('ข้าวหอม');
+    expect(el.textContent).toContain('เธอ');
   });
 });
 

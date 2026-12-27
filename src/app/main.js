@@ -198,7 +198,7 @@ async function setupCtx(ctx) {
 async function runShapeDemo(ctx) {
   const n = ctx.stardust.count; const r = ctx.rng;
   await document.fonts.load('700 120px Mali');
-  const t = rasterizeText('ดาวลูกหมู-001');
+  const t = rasterizeText(PLANET_TEXT.planetName);
   const text = pointsFromAlphaMask(t.alpha, t.w, t.h, Math.floor(n * 0.35), r);
   const list = [
     () => shapes.giftBox(n, r, { lid: 0 }), () => shapes.giftBox(n, r, { lid: 1 }), () => shapes.gateRing(n, r),

@@ -100,7 +100,7 @@ export function createChapter7() {
       await wait(2600);
       ui.remove(secret); ui.remove(dim);
 
-      // 4. finale: meteor shower → her name and 16 → fireworks → goodbye (taps keep the fireworks going)
+      // 4. finale: meteor shower → her word and 16 → fireworks → goodbye (taps keep the fireworks going)
       // the last screen stays alive after run() resolves, so the finale's taps/sway are not in cleanups
       await playFinale(ctx, { wish: PLANET.wishTitle, signature: PLANET.signature, bye: CAT_LINES.bye, name: PLANET.recipientName });
       progress.setFinished();
