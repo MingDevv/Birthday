@@ -107,7 +107,8 @@ export function createChapter7() {
       ui.button({ label: UI_TEXT.home, className: 'home-btn', onClick: () => { progress.reset(); location.replace(location.pathname); } });
       const tip = ui.panel('save-tip'); tip.textContent = CAT_LINES.fireworks;
       // reply straight to Ming while it's still fresh
-      ui.button({ label: UI_TEXT.reply, className: 'reply-btn', onClick: () => window.open(UI_TEXT.replyUrl, '_blank', 'noopener') });
+      // real <a href> in the same tab: window.open/_blank is silently blocked in LINE/IG/FB in-app browsers
+      ui.link({ label: UI_TEXT.reply, href: UI_TEXT.replyUrl, className: 'reply-btn' });
       hint = null;
     },
     dispose() { for (const c of cleanups.splice(0)) c(); }

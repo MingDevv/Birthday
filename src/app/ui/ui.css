@@ -43,7 +43,7 @@
 .soft-btn {
   position: absolute; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom)); transform: translateX(-50%);
   padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(255, 236, 246, .45); background: rgba(255, 184, 220, .18);
-  color: inherit; font: 500 16px 'Mali', sans-serif; text-shadow: 0 0 12px var(--glow); transition: opacity .4s, transform .4s;
+  color: inherit; font: 500 16px 'Mali', sans-serif; text-decoration: none; text-shadow: 0 0 12px var(--glow); transition: opacity .4s, transform .4s;
 }
 .soft-btn:active { transform: translateX(-50%) scale(.96); }
 

@@ -136,6 +136,13 @@ export function createUi(root) {
       b.addEventListener('click', (e) => { e.stopPropagation(); onClick?.(e); });
       return b;
     },
+    /** A plain same-tab link (real <a href>): reliable even inside LINE / IG / FB in-app browsers. */
+    link({ label, href, className = '' }) {
+      const a = track(el('a', `soft-btn ${className}`, label));
+      a.href = href;
+      a.addEventListener('click', (e) => e.stopPropagation());
+      return a;
+    },
     remove(node) { if (!node) return; node.classList.add('out'); setTimeout(() => node.remove(), 450); owned.delete(node); },
     clear() { for (const n of owned) { n.classList.add('out'); setTimeout(() => n.remove(), 450); } owned.clear(); this.hush(); },
 
